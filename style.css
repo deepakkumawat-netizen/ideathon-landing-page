@@ -207,12 +207,12 @@ body{
   box-shadow:0 16px 38px rgba(5,20,50,.42),0 0 0 1px rgba(255,255,255,.18)
 }
 .hero-shot picture{display:block}
-.hero-shot img{display:block;width:100%;height:auto;aspect-ratio:4/3;object-fit:cover;object-position:30% 22%}
+.hero-shot img{display:block;width:100%;height:auto;aspect-ratio:3/2;object-fit:cover;object-position:8% 50%}
 .hero-shot::after{
   content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;
   background:
-    radial-gradient(120% 95% at 30% 30%,transparent 55%,rgba(13,47,114,.28) 100%),
-    linear-gradient(180deg,transparent 62%,rgba(13,47,114,.38) 100%)
+    radial-gradient(130% 100% at 40% 30%,transparent 60%,rgba(13,47,114,.22) 100%),
+    linear-gradient(180deg,transparent 70%,rgba(13,47,114,.32) 100%)
 }
 /* caption chip that says what the photo shows; sits above the fade layer */
 .shot-caption{
@@ -473,7 +473,7 @@ body.no-close .modal-backdrop{cursor:default}
   .tl-arrow{display:none}
   .timeline{gap:12px}
   .tl-card{flex:1 1 44%}
-  .hero-shot img{aspect-ratio:16/10;object-position:30% 20%}
+  .hero-shot img{aspect-ratio:16/9;object-position:4% 50%}
 }
 @media (max-width:560px){
   .section{padding:64px 0}
@@ -499,7 +499,7 @@ body.no-close .modal-backdrop{cursor:default}
   .video-shell{border-radius:18px}
   .video-head{padding:20px 16px 14px}
   .hero-shot{margin:0 16px}
-  .hero-shot img{aspect-ratio:4/3;object-position:30% 22%}
+  .hero-shot img{aspect-ratio:3/2;object-position:8% 50%}
   .video-foot{grid-template-columns:1fr}
   .video-foot div{padding:13px 16px}
 }
@@ -512,7 +512,7 @@ body.no-close .modal-backdrop{cursor:default}
   .btn-sm{padding:9px 13px;font-size:13px}
   .btn-lg{padding:15px 22px;font-size:15.5px}
   .container{width:min(1180px,94vw)}
-  /* on a very narrow phone a squarer crop keeps the speaker large */
+  /* the photo is very wide, so every size crops away the empty hall on the
+     right and keeps the speaker plus the IDEATHON 2026 banner in frame */
   .hero-shot{margin:0 12px}
-  .hero-shot img{aspect-ratio:1/1;object-position:28% 20%}
 }
