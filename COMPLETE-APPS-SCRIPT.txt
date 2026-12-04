@@ -55,6 +55,31 @@
 //         >> never press Run before it has saved <<
 //
 //
+// !!! THE STEP THAT IS EASY TO MISS: REDEPLOY !!!
+// ===================================================================
+// Saving the code is NOT enough. A Web App serves a DEPLOYED VERSION,
+// frozen at the moment you deployed it. Your website posts to the
+// /exec URL, and that URL keeps serving the OLD code until you
+// publish a new version. This is why a team still saved only one row
+// even though the new code was in the editor.
+//
+// After both files are saved:
+//
+//   1. Top right of the Apps Script editor:  Deploy
+//   2. Choose:  Manage deployments      <-- NOT "New deployment"
+//   3. Click the PENCIL (edit) icon on the active deployment
+//   4. Version dropdown  ->  choose  New version
+//   5. Press  Deploy
+//
+//   >> Use Manage deployments, never New deployment. <<
+//   A brand new deployment gives you a BRAND NEW URL, which will not
+//   match the one in app.js, and the form would stop saving entirely.
+//   Editing the existing deployment keeps the same URL.
+//
+// To confirm it worked, open the /exec URL plain in a browser. It
+// should say:  Ideathon 2026 endpoint is live
+//
+//
 // THEN RUN THESE TWO, IN THIS ORDER
 // ===================================================================
 //   1. choose  setupSheet    in the dropdown and press Run
