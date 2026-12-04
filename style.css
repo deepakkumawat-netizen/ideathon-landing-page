@@ -50,11 +50,14 @@ body{
   backdrop-filter:blur(14px);border-bottom:1px solid var(--line);
 }
 .nav-inner{display:flex;align-items:center;gap:26px;padding:14px 0}
-.brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink)}
+/* min-width:0 lets the brand shrink inside the flex row instead of pushing
+   the Register button off-screen; the wordmark ellipsises as a last resort */
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink);min-width:0}
+.nav-inner > .btn{flex:0 0 auto}
 /* wordmark: MIIC x Codevidhya Ideathon */
 .wm{
-  font-weight:700;font-size:21px;letter-spacing:-.2px;color:#0F172A;
-  white-space:nowrap;line-height:1
+  font-weight:700;font-size:clamp(15px,4.4vw,21px);letter-spacing:-.2px;color:#0F172A;
+  white-space:nowrap;line-height:1;overflow:hidden;text-overflow:ellipsis
 }
 .wm-x{color:#6BB2F8;font-weight:600;padding:0 1px}
 .wm-ide{color:#2E90FA}
@@ -302,6 +305,9 @@ body{
 .modal-backdrop{position:absolute;inset:0;background:rgba(9,22,46,.62);backdrop-filter:blur(4px);animation:fade .25s ease}
 .modal-box{
   position:relative;width:min(640px,94vw);max-height:92vh;overflow-y:auto;margin:4vh auto;
+  /* dvh accounts for the collapsing address bar on iOS/Android; the vh above
+     stays as the fallback for browsers that do not support it */
+  max-height:92dvh;-webkit-overflow-scrolling:touch;
   background:#fff;border-radius:24px;padding:34px 34px 30px;box-shadow:var(--shadow-lg);animation:pop .3s cubic-bezier(.2,.9,.3,1.1)
 }
 @keyframes fade{from{opacity:0}to{opacity:1}}
@@ -406,8 +412,9 @@ body.no-close .modal-backdrop{cursor:default}
 @media (max-width:560px){
   .section{padding:64px 0}
   .hero{padding-top:36px}
-  .wm{font-size:16px}
-  .nav-inner{gap:12px}
+  .nav-inner{gap:10px;padding:11px 0}
+  .btn-sm{padding:10px 15px;font-size:13.5px;gap:6px}
+  .nav-inner .btn .arr{display:none}
   .stats{grid-template-columns:1fr}
   .stat{border-right:0;border-bottom:1px solid var(--line)}
   .stat:last-child{border-bottom:0}
@@ -415,6 +422,8 @@ body.no-close .modal-backdrop{cursor:default}
   .footer-base{flex-direction:column;align-items:flex-start;gap:12px}
   .grid-2,.choice-row{grid-template-columns:1fr}
   .modal-box{padding:26px 20px;margin:2vh auto;border-radius:18px}
+  /* bigger tap target for thumbs */
+  .modal-close{width:42px;height:42px;top:12px;right:12px}
   .modal-head h2{font-size:24px}
   .center-title{font-size:24px}
   .dash{width:26px}
@@ -426,4 +435,14 @@ body.no-close .modal-backdrop{cursor:default}
   .video-frame{margin:0 16px}
   .video-foot{grid-template-columns:1fr}
   .video-foot div{padding:13px 16px}
+}
+
+/* very small phones (iPhone SE, older Android) */
+@media (max-width:420px){
+  /* drop the "Ideathon" word from the wordmark so the nav fits without
+     truncating mid-word; the page title still carries the full name */
+  .wm-ide{display:none}
+  .btn-sm{padding:9px 13px;font-size:13px}
+  .btn-lg{padding:15px 22px;font-size:15.5px}
+  .container{width:min(1180px,94vw)}
 }
