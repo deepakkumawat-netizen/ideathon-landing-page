@@ -196,15 +196,34 @@ body{
   border-radius:999px;padding:5px 14px;font-size:10.5px;font-weight:700;letter-spacing:1.6px
 }
 .video-head h2{margin-top:13px;font-size:clamp(22px,2.5vw,29px);line-height:1.14;font-weight:700;letter-spacing:-.8px}
-/* The illustration is a vector, so it stays sharp on every screen and on
-   retina displays. aspect-ratio keeps its box reserved before it loads, so
-   nothing jumps; the img fills that box at any width. */
+/* Stage photo. srcset sends phones the small copy and big screens the large
+   one; aspect-ratio reserves the box before it loads so nothing jumps, and
+   object-position keeps the speaker's face in frame at every crop. The ::after
+   layer is a soft vignette plus a navy fade at the bottom, so the busy slide
+   behind her recedes and the photo blends into the blue panel. */
 .hero-shot{
-  margin:0 26px;border-radius:14px;overflow:hidden;
-  background:linear-gradient(180deg,#F3F8FF,#DCE9FD);
-  box-shadow:0 16px 38px rgba(5,20,50,.42)
+  position:relative;margin:0 26px;border-radius:14px;overflow:hidden;
+  background:#DCE9FD;
+  box-shadow:0 16px 38px rgba(5,20,50,.42),0 0 0 1px rgba(255,255,255,.18)
 }
-.hero-shot img{display:block;width:100%;height:auto;aspect-ratio:880/560;object-fit:cover}
+.hero-shot picture{display:block}
+.hero-shot img{display:block;width:100%;height:auto;aspect-ratio:4/3;object-fit:cover;object-position:30% 22%}
+.hero-shot::after{
+  content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;
+  background:
+    radial-gradient(120% 95% at 30% 30%,transparent 55%,rgba(13,47,114,.28) 100%),
+    linear-gradient(180deg,transparent 62%,rgba(13,47,114,.38) 100%)
+}
+/* caption chip that says what the photo shows; sits above the fade layer */
+.shot-caption{
+  position:absolute;left:14px;bottom:14px;z-index:1;
+  display:inline-flex;align-items:center;gap:8px;max-width:calc(100% - 28px);
+  background:rgba(255,255,255,.92);color:var(--navy);border-radius:999px;
+  padding:7px 14px;font-size:12.5px;font-weight:600;line-height:1.2;
+  box-shadow:0 6px 18px rgba(5,20,50,.25)
+}
+.shot-dot{width:8px;height:8px;border-radius:50%;background:var(--orange);flex-shrink:0;box-shadow:0 0 0 3px rgba(245,130,32,.25)}
+@media (max-width:420px){.shot-caption{left:10px;bottom:10px;font-size:11.5px;padding:6px 11px}}
 .video-foot{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;margin-top:24px;background:rgba(255,255,255,.14)}
 .video-foot div{background:rgba(255,255,255,.06);padding:16px 14px}
 .video-foot strong{display:block;color:#fff;font-size:13px;margin-bottom:2px;line-height:1.25}
@@ -454,6 +473,7 @@ body.no-close .modal-backdrop{cursor:default}
   .tl-arrow{display:none}
   .timeline{gap:12px}
   .tl-card{flex:1 1 44%}
+  .hero-shot img{aspect-ratio:16/10;object-position:30% 20%}
 }
 @media (max-width:560px){
   .section{padding:64px 0}
@@ -479,6 +499,7 @@ body.no-close .modal-backdrop{cursor:default}
   .video-shell{border-radius:18px}
   .video-head{padding:20px 16px 14px}
   .hero-shot{margin:0 16px}
+  .hero-shot img{aspect-ratio:4/3;object-position:30% 22%}
   .video-foot{grid-template-columns:1fr}
   .video-foot div{padding:13px 16px}
 }
@@ -491,8 +512,7 @@ body.no-close .modal-backdrop{cursor:default}
   .btn-sm{padding:9px 13px;font-size:13px}
   .btn-lg{padding:15px 22px;font-size:15.5px}
   .container{width:min(1180px,94vw)}
-  /* on a very narrow phone the wide illustration would shrink the people to
-     nothing, so crop it to a squarer box and keep the stage in view */
+  /* on a very narrow phone a squarer crop keeps the speaker large */
   .hero-shot{margin:0 12px}
-  .hero-shot img{aspect-ratio:4/3;object-position:50% 38%}
+  .hero-shot img{aspect-ratio:1/1;object-position:28% 20%}
 }

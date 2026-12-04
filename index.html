@@ -56,8 +56,17 @@
           <h2>Signing up is<br>the easy part.</h2>
         </div>
         <div class="hero-shot">
-          <img src="assets/students-presenting.svg" width="880" height="560"
-               alt="Students on stage presenting their idea, one pointing at a screen showing a rising chart and a bright idea bulb">
+          <picture>
+            <source type="image/webp"
+                    srcset="assets/student-pitch-720.webp 720w, assets/student-pitch-1200.webp 1200w"
+                    sizes="(max-width: 980px) 92vw, 560px">
+            <img src="assets/student-pitch-1200.jpg"
+                 srcset="assets/student-pitch-720.jpg 720w, assets/student-pitch-1200.jpg 1200w"
+                 sizes="(max-width: 980px) 92vw, 560px"
+                 width="1200" height="960" fetchpriority="high"
+                 alt="A school student on stage with a microphone, pitching her team's idea in front of a presentation screen">
+          </picture>
+          <span class="shot-caption"><span class="shot-dot"></span>A student pitching her idea on stage</span>
         </div>
         <div class="video-foot">
           <div><strong>Pick your entry</strong><span>On your own, or a team of 2 to 6</span></div>
@@ -89,7 +98,7 @@
         <div class="stat-ico blue">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 21h18M5 21V7l7-4 7 4v14"/><path d="M9 9h2M13 9h2M9 13h2M13 13h2M9 17h6"/></svg>
         </div>
-        <div><strong>Mentorship from</strong><span>MNIT Experts</span></div>
+        <div><strong>Mentorship from</strong><span>MNIT Students</span></div>
       </div>
       <div class="stat">
         <div class="stat-ico orange">
@@ -113,7 +122,7 @@
         <ul>
           <li>A problem you have actually noticed - at home, in school, on your street</li>
           <li>Your own idea for fixing it, however rough at the start</li>
-          <li>Three months of shaping that idea with an MNIT mentor</li>
+          <li>Shaping that idea with a mentor</li>
           <li>A live pitch on stage at MNIT Jaipur</li>
         </ul>
       </div>
@@ -140,7 +149,7 @@
       <div class="card">
         <div class="card-num">02</div>
         <h3>Shape your idea</h3>
-        <p>Submit your idea - even a rough one. Work with an MNIT mentor to turn the scribble into a real plan.</p>
+        <p>Submit your idea - even a rough one. Work with a mentor to turn the scribble into a real plan.</p>
       </div>
       <div class="card">
         <div class="card-num">03</div>
@@ -192,6 +201,7 @@
         <span class="tl-desc">at MNIT Jaipur</span>
       </div>
     </div>
+    <p class="center-lead" style="margin-top:28px;font-size:14.5px">* All dates are tentative.</p>
   </div>
 </section>
 
@@ -242,7 +252,7 @@
     </div>
     <div class="join-box">
       <h3>What you get</h3>
-      <div class="jb-item"><strong>Mentorship from MNIT experts</strong><span>Real guidance from the people who build and fund new ideas.</span></div>
+      <div class="jb-item"><strong>Mentorship from MNIT students</strong><span>Real guidance from the people who build and fund new ideas.</span></div>
       <div class="jb-item"><strong>A &#8377;50,000 prize pool</strong><span>Shared across the winning ideas at the Grand Finale.</span></div>
       <div class="jb-item"><strong>A stage at MNIT Jaipur</strong><span>Pitch your solution in front of a live expert panel.</span></div>
       <div class="jb-item"><strong>A certificate that counts</strong><span>Every participant receives an official MIIC &times; Codevidhya certificate.</span></div>
@@ -313,7 +323,7 @@
     <div class="modal-head">
       <span class="pill small">MIIC <span class="x">&times;</span> Codevidhya &middot; IDEATHON 2026</span>
       <h2 id="regTitle">Register in about <span class="blue">2 minutes.</span></h2>
-      <p>Just your basic details. You will shape your idea later with an MNIT mentor.</p>
+      <p>Just your basic details. You will shape your idea later with a mentor.</p>
     </div>
 
     <form id="regForm" novalidate>
