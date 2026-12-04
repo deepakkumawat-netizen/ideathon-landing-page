@@ -211,7 +211,7 @@ function getSheet_() {
     sheet.setFrozenRows(2);
 
     // helpful hover notes so a viewer knows what each column means
-    sheet.getRange(2, 3).setNote('Individual innovator or a team of 2-6 students');
+    sheet.getRange(2, 3).setNote('Individual innovator or a team of 1-6 students');
     sheet.getRange(2, 4).setNote('Shows "-" for individual entries');
     sheet.getRange(2, 8).setNote('Student grade, 6 to 12');
     sheet.getRange(2, 12).setNote('Theme the student chose on the form (optional)');

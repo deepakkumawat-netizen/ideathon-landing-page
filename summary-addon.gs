@@ -55,8 +55,15 @@ function buildSummary() {
 
   // ---------- headline tiles (each spans 2 columns, all equal width) ----------
   tile_(s, 5, 2, 'TOTAL REGISTRATIONS', '=COUNTA(' + DATA + '!G3:G)',             '#1C6EF2');
-  tile_(s, 5, 4, 'INDIVIDUAL ENTRIES',  '=COUNTIF(' + DATA + '!C3:C,"Individual")', '#F6821F');
-  tile_(s, 5, 6, 'TEAM ENTRIES',        '=COUNTIF(' + DATA + '!C3:C,"Team")',       '#35A353');
+  // A student joining alone can arrive two ways: the "Individual innovator"
+  // chip, or the "We are a team" chip (the default) left at size 1. Both are
+  // one student, so both count as solo; a team only counts from 2 upward.
+  tile_(s, 5, 4, 'SOLO STUDENTS',
+        '=COUNTIF(' + DATA + '!C3:C,"Individual")+COUNTIFS(' + DATA + '!C3:C,"Team",' + DATA + '!E3:E,1)',
+        '#F6821F');
+  tile_(s, 5, 6, 'TEAMS (2+)',
+        '=COUNTIFS(' + DATA + '!C3:C,"Team",' + DATA + '!E3:E,">=2")',
+        '#35A353');
 
   // ---------- row of three blocks ----------
   head_(s, 9, 2, 'STUDENTS BY GRADE');
