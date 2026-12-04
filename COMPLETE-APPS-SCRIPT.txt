@@ -1,99 +1,79 @@
 // ###################################################################
 // #                                                                 #
 // #   IDEATHON 2026  -  COMPLETE APPS SCRIPT                        #
-// #   Rewritten for teams. Both files. 4 December 2026.             #
+// #   Both files, rewritten for teams. 4 December 2026.             #
 // #                                                                 #
 // ###################################################################
 //
 // Every line of these notes starts with //  so it is a harmless
-// JavaScript comment. If you copy a few extra lines by mistake,
-// nothing breaks. Only the real code matters.
+// JavaScript comment. If you copy extra lines by mistake, nothing
+// breaks. Only the real code matters.
 //
 //
-// WHAT CHANGED AND WHY YOU MUST REPLACE BOTH FILES
+// READ THIS FIRST
 // ===================================================================
-// The form now collects every team member, not just one student.
-// A team of four asks for four names, four emails and four grades.
+// The script below is complete and correct. It already writes one row
+// per student. If a team still saves only one row after you paste it,
+// the code is NOT the problem - STEP 4 is.
 //
-// So the sheet now stores ONE ROW PER STUDENT. A team of four writes
-// four rows, all sharing the same Registration ID and Team Name:
-//
-//   RegID    Team Name     Full Name     Grade   Role
-//   IDE26-A  Rocket Squad  Ravi Sharma   9       Captain
-//   IDE26-A  Rocket Squad  Priya Nair    8       Member
-//   IDE26-A  Rocket Squad  Arjun Rao     10      Member
-//
-// A new Role column (M) says Captain, Member or Individual. It was
-// added at the END on purpose, so every existing column keeps its
-// letter and nothing you already have breaks.
-//
-// The old script only knew how to write one row, so it would silently
-// drop every member but the first. Both files must be replaced.
+// Pasting and saving the code does NOT change your website.
+// Your site posts to the /exec Web App URL, and that URL serves a
+// DEPLOYED VERSION which stays frozen until you publish a new one.
+// Step 4 is what actually puts this code live.
 //
 //
-// YOUR PROJECT HAS TWO FILES
+// THE WHOLE JOB, IN FIVE STEPS
 // ===================================================================
-// In the Apps Script editor there is a file list on the LEFT.
-// There must be exactly two script files:
 //
-//     Code       <- PART 1 below. Receives registrations.
-//     Summary    <- PART 2 below. Builds the dashboard tab.
+//   STEP 1 - open the editor
+//       Google Sheet  >  Extensions  >  Apps Script
+//       On the LEFT you should see two files:  Code   and   Summary
+//       If Summary is missing, click  +  >  Script  and name it Summary
 //
-// They do DIFFERENT jobs. Never paste one over the other.
-// If a file is missing, click  +  >  Script  and name it.
+//   STEP 2 - replace the file called  Code
+//       Click  Code  in the left list
+//       Click in the code area, press  Ctrl+A , then  Delete
+//            >> it must be COMPLETELY empty before pasting <<
+//       Paste everything in PART 1 below
+//       Press  Ctrl+S  and wait for "Project saved"
+//
+//   STEP 3 - replace the file called  Summary
+//       Click  Summary  in the left list
+//       Ctrl+A , Delete , paste everything in PART 2 below
+//       Press  Ctrl+S  and wait for "Project saved"
+//
+//   STEP 4 - PUBLISH IT  (the step that is easy to miss)
+//       Deploy                        <- button, top right
+//       Manage deployments            <- NOT "New deployment"
+//       Click the PENCIL (edit) icon on the active deployment
+//       Version dropdown  ->  New version
+//       Deploy
+//
+//       >> Use Manage deployments, never New deployment. <<
+//       A new deployment creates a DIFFERENT URL, which will not match
+//       the one in app.js, and your form would stop saving completely.
+//       Editing the existing deployment keeps the same URL.
+//
+//   STEP 5 - run the two setup functions
+//       In the dropdown at the top of the editor:
+//         choose  setupSheet    press Run
+//              -> adds the new Role heading. Does not touch your data.
+//         choose  buildSummary  press Run
+//              -> rebuilds the dashboard. Safe to run any time.
 //
 //
-// HOW TO REPLACE A FILE (do this for each part)
+// HOW TO CHECK IT WORKED
 // ===================================================================
-//   1. Open the Google Sheet
-//   2. Menu:  Extensions  >  Apps Script
-//   3. Click the file name in the LEFT list
-//   4. Click in the code area, press  Ctrl+A , then  Delete
-//         >> the file must be COMPLETELY empty before you paste <<
-//   5. Copy the whole part below and paste it in
-//   6. Press  Ctrl+S  and WAIT until it shows "Project saved"
-//         >> never press Run before it has saved <<
+// Register a test team of 2 students on the site.
+// The sheet should get TWO rows, one per student, sharing the same
+// Registration ID and Team Name, with Role reading Captain then Member:
 //
+//   RegID    Team Name     Full Name    Grade  Role
+//   IDE26-A  Rocket Squad  Ravi Sharma  9      Captain
+//   IDE26-A  Rocket Squad  Priya Nair   8      Member
 //
-// !!! THE STEP THAT IS EASY TO MISS: REDEPLOY !!!
-// ===================================================================
-// Saving the code is NOT enough. A Web App serves a DEPLOYED VERSION,
-// frozen at the moment you deployed it. Your website posts to the
-// /exec URL, and that URL keeps serving the OLD code until you
-// publish a new version. This is why a team still saved only one row
-// even though the new code was in the editor.
-//
-// After both files are saved:
-//
-//   1. Top right of the Apps Script editor:  Deploy
-//   2. Choose:  Manage deployments      <-- NOT "New deployment"
-//   3. Click the PENCIL (edit) icon on the active deployment
-//   4. Version dropdown  ->  choose  New version
-//   5. Press  Deploy
-//
-//   >> Use Manage deployments, never New deployment. <<
-//   A brand new deployment gives you a BRAND NEW URL, which will not
-//   match the one in app.js, and the form would stop saving entirely.
-//   Editing the existing deployment keeps the same URL.
-//
-// To confirm it worked, open the /exec URL plain in a browser. It
-// should say:  Ideathon 2026 endpoint is live
-//
-//
-// THEN RUN THESE TWO, IN THIS ORDER
-// ===================================================================
-//   1. choose  setupSheet    in the dropdown and press Run
-//        -> adds the new Role heading to your existing sheet and
-//           widens the blue banner. It does NOT touch your data.
-//
-//   2. choose  buildSummary  in the dropdown and press Run
-//        -> rebuilds the dashboard for one-row-per-student.
-//           Safe to run as often as you like.
-//
-// After that the Summary tab reads:
-//     TOTAL STUDENTS  - every student, members included
-//     SOLO STUDENTS   - individuals and one-person teams
-//     TEAMS (2+)      - counted once per team, not once per member
+// Only one row? Step 4 did not take. Do it again and check the
+// Version dropdown really said "New version".
 //
 //
 // IF IT SAYS "could not save"
@@ -106,14 +86,14 @@
 //  c) Close any OTHER browser tab with this same Apps Script project
 //     open. Two editors fight over the save and cause this exactly.
 //  d) If your browser is signed into several Google accounts, the
-//     editor can load but not be allowed to save. Use the account
-//     that owns the Sheet, or open it in an incognito window.
+//     editor can load but not save. Use the account that owns the
+//     Sheet, or open it in an incognito window.
 //  e) Reload the Apps Script tab with F5 and paste again.
 //
 //
 // ###################################################################
 // #   PART 1 of 2   -   FILE NAME:  Code                            #
-// #   (receives registrations, one row per student)                 #
+// #   (receives registrations, writes one row per student)          #
 // ###################################################################
 
 /**
