@@ -204,6 +204,9 @@ function validate () {
     if (!ts.value) { setError(ts, 'Select your team size.'); ok = false; first.push(ts); }
   }
 
+  const theme = document.getElementById('theme');
+  if (!theme.value) { setError(theme, 'Please choose a theme.'); ok = false; first.push(theme); }
+
   if (!ok && first[0]) first[0].focus();
   return ok;
 }

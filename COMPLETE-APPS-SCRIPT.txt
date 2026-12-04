@@ -1,0 +1,502 @@
+// ###################################################################
+// #                                                                 #
+// #   IDEATHON 2026  -  COMPLETE APPS SCRIPT                        #
+// #   Both files, ready to paste. Written 4 December 2026.          #
+// #                                                                 #
+// ###################################################################
+//
+// Every line of these notes starts with //  so it is a harmless
+// JavaScript comment. If you copy a few extra lines by mistake,
+// nothing breaks. Only the real code matters.
+//
+//
+// ABOUT THE ERROR YOU SAW
+// ===================================================================
+//   "Attempted to execute buildSummary, but could not save."
+//
+// Your Sheet and your data are fine. This is a SAVE failure, not a
+// run failure. Apps Script tried to save the file, the save was
+// rejected, so your code never ran at all.
+//
+// Apps Script refuses to save a file it cannot read as valid code.
+// So this nearly always means a syntax error was left behind while
+// editing by hand - a half-deleted line, a lost bracket, a broken
+// quote.
+//
+// The cure: stop editing line by line. Replace each whole file with
+// the clean copy below.
+//
+//
+// YOUR PROJECT HAS TWO FILES
+// ===================================================================
+// In the Apps Script editor there is a file list on the LEFT.
+// There must be exactly two script files:
+//
+//     Code       <- PART 1 below. Receives registrations.
+//     Summary    <- PART 2 below. Builds the dashboard tab.
+//
+// They do DIFFERENT jobs. Never paste one over the other.
+// If a file is missing, click  +  >  Script  and name it.
+//
+//
+// HOW TO REPLACE A FILE (do this for each part)
+// ===================================================================
+//   1. Open the Google Sheet
+//   2. Menu:  Extensions  >  Apps Script
+//   3. Click the file name in the LEFT list
+//   4. Click in the code area, press  Ctrl+A , then  Delete
+//         >> the file must be COMPLETELY empty before you paste <<
+//   5. Copy the whole part below and paste it in
+//   6. Press  Ctrl+S  and WAIT until it shows "Project saved"
+//         >> never press Run before it has saved <<
+//
+// Once BOTH files are saved:
+//   - choose  setupSheet    in the dropdown and Run  (only needed if
+//     your Registrations tab does not exist yet - safe either way)
+//   - choose  buildSummary  in the dropdown and Run
+//
+// buildSummary is always safe to re-run. It rebuilds the Summary tab
+// from scratch and never touches your registration data.
+//
+//
+// IF IT STILL SAYS "could not save"
+// ===================================================================
+//  a) Look down the LEFT EDGE of the code for a red dot or red
+//     underline - that marks the broken line.
+//  b) Scroll to the very bottom. The last character must be a single
+//     }  with nothing after it. Leftover old lines are the most
+//     common reason this error repeats.
+//  c) Close any OTHER browser tab with this same Apps Script project
+//     open. Two editors fight over the save and cause this exactly.
+//  d) If your browser is signed into several Google accounts, the
+//     editor can load but not be allowed to save. Use the account
+//     that owns the Sheet, or open it in an incognito window.
+//  e) Reload the Apps Script tab with F5 and paste again.
+//
+//
+// ###################################################################
+// #   PART 1 of 2   -   FILE NAME:  Code                            #
+// #   (the registration receiver)                                   #
+// ###################################################################
+
+/**
+ * Ideathon 2026 — Google Sheet receiver
+ * ---------------------------------------------------------------
+ * 1. Paste this whole file into Extensions > Apps Script of your Sheet.
+ * 2. Save, then pick "setupSheet" in the function dropdown and press Run.
+ *    -> your sheet instantly gets the Registrations tab with all headings.
+ * 3. Deploy > New deployment > Web app
+ *       Execute as     : Me
+ *       Who has access : Anyone
+ * 4. Copy the Web App URL into CONFIG.SHEET_URL inside app.js
+ * ---------------------------------------------------------------
+ */
+
+var SHEET_NAME = 'Registrations';
+
+var HEADERS = [
+  'Timestamp',
+  'Registration ID',
+  'Participation',
+  'Team Name',
+  'Team Size',
+  'Full Name',
+  'Email ID',
+  'Grade',
+  'School Name',
+  'City',
+  'Contact Number',
+  'Theme'
+];
+
+var WIDTHS = [160, 130, 120, 150, 90, 180, 230, 70, 250, 130, 140, 170];
+
+
+/* =============================================================
+   RUN THIS ONCE  ->  builds the sheet so it is readable even
+   before a single student registers.
+   ============================================================= */
+function setupSheet() {
+  var sheet = getSheet_();
+  SpreadsheetApp.getActiveSpreadsheet().toast(
+    'Registrations sheet is ready. Headings added.', 'Ideathon 2026', 5);
+  return sheet.getName();
+}
+
+/* Adds an "Ideathon 2026" menu inside the spreadsheet itself. */
+function onOpen() {
+  SpreadsheetApp.getUi()
+    .createMenu('Ideathon 2026')
+    .addItem('Set up / repair sheet', 'setupSheet')
+    .addItem('Count registrations', 'countRegistrations')
+    .addToUi();
+}
+
+function countRegistrations() {
+  var sheet = getSheet_();
+  var n = countRows_(sheet);
+  SpreadsheetApp.getUi().alert('Ideathon 2026',
+    n === 0 ? 'No registrations yet.' : n + ' registration(s) so far.',
+    SpreadsheetApp.getUi().ButtonSet.OK);
+}
+
+/* Row 1 = title bar, row 2 = headings, row 3 may hold the placeholder,
+   so real entries only start at row 3. */
+function countRows_(sheet) {
+  var last = sheet.getLastRow();
+  if (last < 3) return 0;
+  if (String(sheet.getRange(3, 1).getValue()).indexOf('No registrations yet') === 0) return 0;
+  return last - 2;
+}
+
+
+/* =============================================================
+   Receives a registration from the website form
+   ============================================================= */
+function doPost(e) {
+  var lock = LockService.getScriptLock();
+
+  try {
+    lock.waitLock(30000); // stops two submissions writing to the same row
+
+    var data = JSON.parse(e.postData.contents);
+    var sheet = getSheet_();
+
+    // ---- ONE REGISTRATION PER EMAIL ----
+    var email = String(data.email || '').trim();
+    if (!email) {
+      return json_({ result: 'error', message: 'Email address is required.' });
+    }
+
+    var dupRow = findEmailRow_(sheet, email);
+    if (dupRow > 0) {
+      return json_({
+        result  : 'duplicate',
+        message : 'This email address is already registered for Ideathon 2026.',
+        reg_id  : sheet.getRange(dupRow, 2).getValue(),
+        name    : sheet.getRange(dupRow, 6).getValue(),
+        on      : sheet.getRange(dupRow, 1).getDisplayValue()
+      });
+    }
+
+    clearPlaceholder_(sheet);
+
+    sheet.appendRow([
+      data.timestamp || new Date(),
+      data.reg_id || '',
+      data.participation || '',
+      data.team_name || '-',
+      data.team_size || '-',
+      data.full_name || '',
+      data.email || '',
+      data.grade || '',
+      data.school || '',
+      data.city || '',
+      data.phone || '',
+      data.theme || ''
+    ]);
+
+    var row = sheet.getLastRow();
+    sheet.getRange(row, 1, 1, HEADERS.length)
+         .setVerticalAlignment('middle')
+         .setFontSize(10);
+    sheet.getRange(row, 11).setNumberFormat('@'); // keep +91... as text
+
+    return json_({ result: 'success', row: row, reg_id: data.reg_id });
+  } catch (err) {
+    return json_({ result: 'error', message: String(err) });
+  } finally {
+    try { lock.releaseLock(); } catch (ignore) {}
+  }
+}
+
+function doGet(e) {
+  // the form calls this while the student types, to warn them early:
+  //   ...../exec?email=someone@example.com   ->  { exists: true|false }
+  var email = (e && e.parameter && e.parameter.email) ? e.parameter.email : '';
+  if (email) {
+    return json_({
+      result : 'success',
+      email  : email,
+      exists : findEmailRow_(getSheet_(), email) > 0
+    });
+  }
+  // open the Web App URL plain in a browser to check the endpoint is alive
+  return json_({ result: 'success', message: 'Ideathon 2026 endpoint is live' });
+}
+
+
+/* =============================================================
+   Returns the row number holding this email, or 0 if it is new.
+   Case and spaces are ignored, so  Ravi@Gmail.com  and
+   ravi@gmail.com  count as the same student.
+   ============================================================= */
+function findEmailRow_(sheet, email) {
+  var last = sheet.getLastRow();
+  if (last < 3) return 0;
+
+  var target = String(email).trim().toLowerCase();
+  var values = sheet.getRange(3, 7, last - 2, 1).getValues(); // column G = Email ID
+
+  for (var i = 0; i < values.length; i++) {
+    if (String(values[i][0]).trim().toLowerCase() === target) {
+      return i + 3;
+    }
+  }
+  return 0;
+}
+
+
+/* =============================================================
+   Creates + formats the Registrations tab if it is not there
+   ============================================================= */
+function getSheet_() {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var sheet = ss.getSheetByName(SHEET_NAME);
+
+  if (!sheet) {
+    sheet = ss.insertSheet(SHEET_NAME, 0);
+  }
+
+  // --- title banner (row 1) ---
+  if (sheet.getRange('A1').getValue() !== 'IDEATHON 2026 — STUDENT REGISTRATIONS') {
+    sheet.getRange(1, 1, 1, HEADERS.length)
+      .merge()
+      .setValue('IDEATHON 2026 — STUDENT REGISTRATIONS')
+      .setFontSize(14)
+      .setFontWeight('bold')
+      .setFontColor('#FFFFFF')
+      .setBackground('#0B2A5B')
+      .setHorizontalAlignment('center')
+      .setVerticalAlignment('middle');
+    sheet.setRowHeight(1, 38);
+  }
+
+  // --- column headings (row 2) ---
+  if (sheet.getRange('A2').getValue() !== HEADERS[0]) {
+    sheet.getRange(2, 1, 1, HEADERS.length)
+      .setValues([HEADERS])
+      .setFontWeight('bold')
+      .setFontSize(11)
+      .setFontColor('#FFFFFF')
+      .setBackground('#1C6EF2')
+      .setHorizontalAlignment('left')
+      .setVerticalAlignment('middle')
+      .setWrap(true);
+    sheet.setRowHeight(2, 34);
+
+    for (var i = 0; i < WIDTHS.length; i++) {
+      sheet.setColumnWidth(i + 1, WIDTHS[i]);
+    }
+
+    sheet.setFrozenRows(2);
+
+    // helpful hover notes so a viewer knows what each column means
+    sheet.getRange(2, 3).setNote('Individual innovator or a team of 1-6 students');
+    sheet.getRange(2, 4).setNote('Shows "-" for individual entries');
+    sheet.getRange(2, 8).setNote('Student grade, 6 to 12');
+    sheet.getRange(2, 12).setNote('Theme the student chose on the form (required)');
+
+    // a light placeholder line so the empty sheet does not look broken
+    sheet.getRange(3, 1)
+      .setValue('No registrations yet — new entries from the website will appear here automatically.')
+      .setFontColor('#8A98AC')
+      .setFontStyle('italic');
+  }
+
+  // delete any leftover default "Sheet1"
+  var extra = ss.getSheetByName('Sheet1');
+  if (extra && ss.getSheets().length > 1 && extra.getLastRow() === 0) {
+    ss.deleteSheet(extra);
+  }
+
+  return sheet;
+}
+
+/* Removes the "No registrations yet" line the moment a real entry arrives,
+   so the first student lands on row 3 and not row 4. */
+function clearPlaceholder_(sheet) {
+  var a3 = String(sheet.getRange(3, 1).getValue());
+  if (a3.indexOf('No registrations yet') === 0) {
+    sheet.getRange(3, 1, 1, HEADERS.length).clearContent().clearFormat();
+  }
+}
+
+function json_(obj) {
+  return ContentService
+    .createTextOutput(JSON.stringify(obj))
+    .setMimeType(ContentService.MimeType.JSON);
+}
+
+// ###################################################################
+// #   END OF PART 1                                                 #
+// ###################################################################
+//
+//
+// ###################################################################
+// #   PART 2 of 2   -   FILE NAME:  Summary                         #
+// #   (the dashboard builder)                                       #
+// ###################################################################
+
+/**
+ * Ideathon 2026 — Summary dashboard  (ADD-ON FILE)
+ * ---------------------------------------------------------------
+ * This is a SECOND file. Do NOT paste it over your existing code.
+ *
+ * In the Apps Script editor:
+ *    Files  >  +  >  Script   ->  name it:  Summary
+ *    Delete the sample line, paste this whole file in, Ctrl+S
+ *
+ * Then pick  buildSummary  in the function dropdown and press Run.
+ * You only ever need to run it once — every number on the tab is a
+ * live formula, so it updates by itself as students register.
+ * (Running it again is safe: it rebuilds the tab from scratch.)
+ * ---------------------------------------------------------------
+ */
+
+var SUMMARY_NAME = 'Summary';
+var DATA = 'Registrations';
+
+/* column widths  A   B    C   D    E   F    G  */
+var COL_W = [40, 200, 90, 200, 90, 200, 90];
+
+
+function buildSummary() {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var s = ss.getSheetByName(SUMMARY_NAME);
+
+  if (s) {
+    // break every merge FIRST — clear() leaves merges behind and the
+    // rebuild would then fail on overlapping merged ranges
+    s.getRange(1, 1, s.getMaxRows(), s.getMaxColumns()).breakApart();
+    s.clear();
+    s.clearNotes();
+    s.getCharts().forEach(function (c) { s.removeChart(c); });
+  } else {
+    s = ss.insertSheet(SUMMARY_NAME, 1);
+  }
+
+  s.setHiddenGridlines(true);
+  for (var i = 0; i < COL_W.length; i++) {
+    s.setColumnWidth(i + 1, COL_W[i]);
+  }
+
+  // ---------- title ----------
+  s.getRange('B2:G2').merge()
+    .setValue('IDEATHON 2026 — REGISTRATION SUMMARY')
+    .setFontSize(16).setFontWeight('bold')
+    .setFontColor('#FFFFFF').setBackground('#0B2A5B')
+    .setHorizontalAlignment('center').setVerticalAlignment('middle');
+  s.setRowHeight(2, 42);
+
+  s.getRange('B3:G3').merge()
+    .setFormula('="Updates by itself as students register.   Opened: "&TEXT(NOW(),"d mmm yyyy, h:mm am/pm")')
+    .setFontSize(10).setFontColor('#7A8AA3').setHorizontalAlignment('center');
+
+  // ---------- headline tiles (each spans 2 columns, all equal width) ----------
+  tile_(s, 5, 2, 'TOTAL REGISTRATIONS', '=COUNTA(' + DATA + '!G3:G)',             '#1C6EF2');
+  // A student joining alone can arrive two ways: the "Individual innovator"
+  // chip, or the "We are a team" chip (the default) left at size 1. Both are
+  // one student, so both count as solo; a team only counts from 2 upward.
+  tile_(s, 5, 4, 'SOLO STUDENTS',
+        '=COUNTIF(' + DATA + '!C3:C,"Individual")+COUNTIFS(' + DATA + '!C3:C,"Team",' + DATA + '!E3:E,1)',
+        '#F6821F');
+  tile_(s, 5, 6, 'TEAMS (2+)',
+        '=COUNTIFS(' + DATA + '!C3:C,"Team",' + DATA + '!E3:E,">=2")',
+        '#35A353');
+
+  // ---------- row of three blocks ----------
+  head_(s, 9, 2, 'STUDENTS BY GRADE');
+  head_(s, 9, 4, 'INTEREST BY THEME');
+  head_(s, 9, 6, 'TOP CITIES');
+
+  var gradeRows = [];
+  for (var g = 6; g <= 12; g++) {
+    gradeRows.push(['Grade ' + g, '=COUNTIF(' + DATA + '!H3:H,' + g + ')']);
+  }
+  writeBlock_(s, 10, 2, gradeRows);
+
+  var themes = ['Healthcare', 'Rural Development', 'Education',
+                'Sustainability', 'Innovation for Good', 'Not sure yet'];
+  writeBlock_(s, 10, 4, themes.map(function (t) {
+    return [t, '=COUNTIF(' + DATA + '!L3:L,"' + t + '")'];
+  }));
+
+  // city column is J on the Registrations tab.
+  // "label count(J) ''" kills the stray "count" header QUERY adds to
+  // every aggregate, and the IF keeps it quiet until data arrives.
+  s.getRange(10, 6).setFormula(
+    '=IF(COUNTA(' + DATA + '!J3:J)=0,"No registrations yet",IFERROR(QUERY(' + DATA + '!J3:J,' +
+    '"select J, count(J) where J is not null group by J order by count(J) desc limit 10 label count(J) \'\'",0),' +
+    '"No registrations yet"))');
+
+  // ---------- bottom row ----------
+  head_(s, 21, 2, 'TOP SCHOOLS');
+  head_(s, 21, 4, 'LAST 10 REGISTRATIONS');
+  s.getRange(21, 4, 1, 4).setNote(
+    'Name, Grade, School and City of the ten most recent entries.');
+
+  // school column is I
+  s.getRange(22, 2).setFormula(
+    '=IF(COUNTA(' + DATA + '!I3:I)=0,"No registrations yet",IFERROR(QUERY(' + DATA + '!I3:I,' +
+    '"select I, count(I) where I is not null group by I order by count(I) desc limit 10 label count(I) \'\'",0),' +
+    '"No registrations yet"))');
+
+  // F=Full Name, H=Grade, I=School, J=City — ordered by A (Timestamp)
+  s.getRange(22, 4).setFormula(
+    '=IF(COUNTA(' + DATA + '!F3:F)=0,"No registrations yet",IFERROR(QUERY(' + DATA + '!A3:J,' +
+    '"select F, H, I, J where F is not null order by A desc limit 10",0),' +
+    '"No registrations yet"))');
+
+  s.setActiveSelection('B2');
+  ss.toast('Summary built. It refreshes by itself from now on.', 'Ideathon 2026', 6);
+}
+
+
+/* ---------- little helpers ---------- */
+
+/* a big coloured number tile spanning two columns */
+function tile_(sheet, row, col, label, formula, colour) {
+  sheet.getRange(row, col, 1, 2).merge()
+    .setValue(label)
+    .setFontSize(9).setFontWeight('bold').setFontColor('#FFFFFF')
+    .setBackground(colour)
+    .setHorizontalAlignment('center').setVerticalAlignment('middle');
+  sheet.setRowHeight(row, 26);
+
+  sheet.getRange(row + 1, col, 1, 2).merge()
+    .setFormula(formula)
+    .setFontSize(30).setFontWeight('bold').setFontColor('#0B2A5B')
+    .setBackground('#F5F9FF')
+    .setHorizontalAlignment('center').setVerticalAlignment('middle')
+    .setBorder(true, true, true, true, false, false, '#E3EAF5',
+               SpreadsheetApp.BorderStyle.SOLID);
+  sheet.setRowHeight(row + 1, 62);
+}
+
+/* a blue section heading spanning two columns */
+function head_(sheet, row, col, text) {
+  sheet.getRange(row, col, 1, 2).merge()
+    .setValue(text)
+    .setFontSize(11).setFontWeight('bold').setFontColor('#FFFFFF')
+    .setBackground('#1C6EF2')
+    .setVerticalAlignment('middle');
+  sheet.setRowHeight(row, 28);
+}
+
+/* label + live count, row after row */
+function writeBlock_(sheet, row, col, rows) {
+  for (var i = 0; i < rows.length; i++) {
+    sheet.getRange(row + i, col).setValue(rows[i][0]).setFontSize(11);
+    sheet.getRange(row + i, col + 1).setFormula(rows[i][1])
+      .setFontSize(11).setFontWeight('bold').setFontColor('#1C6EF2')
+      .setHorizontalAlignment('center');
+  }
+  sheet.getRange(row, col, rows.length, 2)
+    .setBorder(true, true, true, true, true, true, '#E3EAF5',
+               SpreadsheetApp.BorderStyle.SOLID);
+}
+
+// ###################################################################
+// #   END OF PART 2                                                 #
+// ###################################################################

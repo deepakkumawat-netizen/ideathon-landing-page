@@ -214,7 +214,7 @@ function getSheet_() {
     sheet.getRange(2, 3).setNote('Individual innovator or a team of 1-6 students');
     sheet.getRange(2, 4).setNote('Shows "-" for individual entries');
     sheet.getRange(2, 8).setNote('Student grade, 6 to 12');
-    sheet.getRange(2, 12).setNote('Theme the student chose on the form (optional)');
+    sheet.getRange(2, 12).setNote('Theme the student chose on the form (required)');
 
     // a light placeholder line so the empty sheet does not look broken
     sheet.getRange(3, 1)
