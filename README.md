@@ -1,7 +1,7 @@
 # Ideathon 2026 — landing page
 
 MIIC × Codevidhya Ideathon 2026 registration site.
-Last worked on: **4 December 2026**
+Last worked on: **4 December 2026** · Sheet connection verified live
 
 ---
 
@@ -82,13 +82,38 @@ Testing helpers:
 
 ---
 
+## Verified live — 4 December 2026, 16:00
+
+The one-file script is deployed and the whole path from the form to the Sheet
+was tested against the real Web App:
+
+| Test | Result |
+|---|---|
+| Team of 2 through the real form | `{"result":"success","rows":2}` — both students in the Sheet |
+| Team of 5 through the real form | `{"result":"success","rows":5}` — all five in, each with their own grade |
+| Team of 1 | refused: *"A team needs at least 2 students…"* |
+| Team of 7 | refused: *"A team can hold at most 6 students."* |
+| Member with no email | refused |
+| Email already registered | refused, and it read the existing name and timestamp back out of the Sheet |
+| Control email never sent | correctly reported as not present |
+
+Fingerprint of the live endpoint (open the `/exec` URL in a browser):
+
+```json
+{"result":"success","message":"Ideathon 2026 endpoint is live",
+ "teams":"2 to 6 students","columns":13}
+```
+
+If `teams` and `columns` ever disappear from that reply, the deployment has
+been rolled back to an older version — republish with
+Deploy → *Manage deployments* → pencil → Version: **New version** → Deploy.
+
+---
+
 ## STILL TO DO
 
-0. **Publish the Apps Script.** Pasting the code is not enough — the `/exec`
-   URL serves a frozen version. Deploy → *Manage deployments* → pencil →
-   Version: **New version** → Deploy. Instructions are at the top of
-   `COMPLETE-APPS-SCRIPT.txt`. Until this is done, teams save only the captain.
-1. **Delete the test registrations** from the Sheet (rows added while testing).
+1. **Delete the test registrations** — rows 3–7, Registration ID `IDE26-7DGRQ`,
+   all named `ZZTEST…`. Then run `setupAll` once so the Summary recounts.
 2. **Put the site online.** It currently only exists on this laptop, so students
    cannot reach it. Free options: Netlify (drag this folder onto their site),
    Vercel, or GitHub Pages. Nothing in the code needs to change — the Sheet
