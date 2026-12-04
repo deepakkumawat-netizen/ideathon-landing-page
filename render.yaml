@@ -1,0 +1,44 @@
+# Render Blueprint — MIIC x Codevidhya Ideathon 2026
+#
+# Render reads this file when the repo is connected, so the service is
+# configured from here instead of by hand in the dashboard.
+#
+#   Render dashboard  >  New  >  Blueprint
+#   pick  deepakkumawat-netizen/ideathon-landing-page  >  Apply
+#
+# Nothing else to fill in. Every push to main redeploys by itself.
+
+services:
+  - type: web
+    name: ideathon-2026
+    runtime: static
+
+    # The repo root holds working files too - the Apps Script, the test
+    # suite, the README. Only the five files a visitor actually needs are
+    # copied into dist, so nothing else is served to the public.
+    buildCommand: mkdir -p dist && cp index.html terms.html style.css app.js dist/ && cp -r assets dist/
+    staticPublishPath: ./dist
+
+    # free tier: no previews spun up for pull requests
+    pullRequestPreviewsEnabled: false
+
+    headers:
+      # The illustration and the favicon never change without a new
+      # filename, so they can be cached hard.
+      - path: /assets/*
+        name: Cache-Control
+        value: public, max-age=31536000, immutable
+
+      # The pages must not be cached, or a student could keep seeing an
+      # old form after a fix. style.css and app.js carry a ?v=NN query
+      # instead, which is what makes a change take effect immediately.
+      - path: /*.html
+        name: Cache-Control
+        value: no-cache
+
+      - path: /*
+        name: X-Content-Type-Options
+        value: nosniff
+      - path: /*
+        name: Referrer-Policy
+        value: strict-origin-when-cross-origin

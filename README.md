@@ -20,6 +20,7 @@ Last worked on: **4 December 2026** · Sheet connection verified live
 | `tests/runtests.js` | 31 checks on `apps-script.gs`, run with `node runtests.js` |
 | `tests/mocksheet.js` | A stand-in for Google's Sheet API, so the tests need no network |
 | `SETUP-GOOGLE-SHEET.txt` | How the Sheet connection was set up |
+| `render.yaml` | Render blueprint — hosting is configured from here, not the dashboard |
 
 ---
 
@@ -114,10 +115,10 @@ Deploy → *Manage deployments* → pencil → Version: **New version** → Depl
 
 1. **Delete the test registrations** — rows 3–7, Registration ID `IDE26-7DGRQ`,
    all named `ZZTEST…`. Then run `setupAll` once so the Summary recounts.
-2. **Put the site online.** It currently only exists on this laptop, so students
-   cannot reach it. Free options: Netlify (drag this folder onto their site),
-   Vercel, or GitHub Pages. Nothing in the code needs to change — the Sheet
-   connection works from any domain.
+2. **Put the site online.** `render.yaml` is ready — in the Render dashboard:
+   **New → Blueprint → pick `ideathon-landing-page` → Apply**. Nothing to fill
+   in. Every push to `main` redeploys by itself. The Sheet connection works
+   from any domain, so no code changes are needed.
 3. **Decide on `ALLOW_CLOSE`.** Currently the popup can be dismissed. Setting it
    to `false` forces registration before seeing the page — raises sign-ups from
    people already interested, but loses visitors who wanted to read what the
@@ -128,6 +129,25 @@ Deploy → *Manage deployments* → pencil → Version: **New version** → Depl
 5. **Optional:** replace the reproduced favicon with an official logo file, and
    check the Terms text against the original wording (it was transcribed from a
    screenshot).
+
+---
+
+## Hosting
+
+Render reads `render.yaml`, so the service is configured from the repo rather
+than by hand. The build copies only the five visitor-facing files into `dist/`:
+
+```
+index.html  terms.html  style.css  app.js  assets/
+```
+
+The Apps Script, the test suite and these notes stay in the repo but are **not
+served**. `dist/` is a build artifact and is gitignored — Render rebuilds it on
+every deploy.
+
+Checked locally by running Render's exact build command, serving `dist/` over
+HTTP and loading the page: all five files 200, hero image rendered, popup built
+its two student cards, no console errors, no sideways scroll.
 
 ---
 
