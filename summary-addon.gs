@@ -56,14 +56,14 @@ function buildSummary() {
   // ---------- headline tiles (each spans 2 columns, all equal width) ----------
   // every student now has their own row, so column G counts students
   tile_(s, 5, 2, 'TOTAL STUDENTS', '=COUNTA(' + DATA + '!G3:G)', '#1C6EF2');
-  // A student joining alone can arrive two ways: the "Individual innovator"
-  // chip, or the "We are a team" chip (the default) left at size 1. Both are
-  // one student, so both count as solo; a team only counts from 2 upward.
+  // A team is now always 2 to 6 students, so anyone taking part alone came
+  // in through the "Individual innovator" chip. The second term is only a
+  // safety net for any size-1 row saved before that rule came in.
   tile_(s, 5, 4, 'SOLO STUDENTS',
         '=COUNTIF(' + DATA + '!C3:C,"Individual")+COUNTIFS(' + DATA + '!C3:C,"Team",' + DATA + '!E3:E,1)',
         '#F6821F');
   // only the Captain row is counted, so a team of four counts once
-  tile_(s, 5, 6, 'TEAMS (2+)',
+  tile_(s, 5, 6, 'TEAMS',
         '=COUNTIFS(' + DATA + '!C3:C,"Team",' + DATA + '!E3:E,">=2",' + DATA + '!M3:M,"Captain")',
         '#35A353');
 

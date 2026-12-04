@@ -108,6 +108,15 @@ function applyMode () {
   addMemberWrap.hidden = !team;
   captainCard.querySelector('.cap-badge').hidden = !team;
   if (!team) removeAllMembers();
+  /* picking "We are a team" means at least two students, so the second
+     card is there from the start instead of making them hunt for it */
+  if (team) {
+    while (studentCount() < MIN_TEAM) addMember(true);
+    /* Swapping to Individual and back used to leave the dropdown on its
+       old number while the cards had been rebuilt, and the form then
+       refused to submit. The dropdown always follows the cards. */
+    syncSizeToCards();
+  }
   renumberStudents();
 }
 
@@ -119,6 +128,7 @@ function applyMode () {
    directions, so the two can never disagree.
    ============================================================ */
 const MAX_STUDENTS   = 6;
+const MIN_TEAM       = 2;   // a team is 2 students or more; alone = Individual chip
 const studentsWrap   = document.getElementById('studentsWrap');
 const captainCard    = document.getElementById('captainCard');
 const addMemberWrap  = document.getElementById('addMemberWrap');
@@ -139,6 +149,14 @@ function renumberStudents () {
   const n = studentCount();
   document.getElementById('memCount').textContent = n;
   addMemberBtn.disabled = n >= MAX_STUDENTS;
+
+  /* A team may not shrink below two students, so the X is taken away
+     from the last remaining member rather than letting them click it
+     and then be told off. Someone joining alone uses the other chip. */
+  memberCards().forEach(c => {
+    const x = c.querySelector('.rm-member');
+    if (x) x.hidden = team && n <= MIN_TEAM;
+  });
 }
 
 function addMember (silent) {
@@ -168,8 +186,9 @@ function syncSizeToCards () {
 
 /* dropdown -> card count */
 function syncCardsToSize () {
-  const want = parseInt(teamSizeEl.value, 10);
+  var want = parseInt(teamSizeEl.value, 10);
   if (!want) return;
+  if (isTeamMode() && want < MIN_TEAM) want = MIN_TEAM;
   while (studentCount() < want && studentCount() < MAX_STUDENTS) addMember(true);
   while (studentCount() > want) removeMember(memberCards().pop(), true);
   renumberStudents();
@@ -315,7 +334,11 @@ function restoreDraft () {
     }
   });
   applyMode();
+  /* An old draft can still hold a team size of 1 from before the rule
+     changed. That option is gone, so the select would silently go blank;
+     fall back to however many cards are actually on screen. */
   if (d.teamSize) teamSizeEl.value = d.teamSize;
+  if (isTeamMode() && !teamSizeEl.value) syncSizeToCards();
 }
 
 function clearDraft () {
@@ -411,6 +434,10 @@ function validate () {
     const ts = document.getElementById('teamSize');
     if (tn.value.trim().length < 2) { setError(tn, 'Please enter a team name.'); ok = false; first.push(tn); }
     if (!ts.value) { setError(ts, 'Select your team size.'); ok = false; first.push(ts); }
+    else if (parseInt(ts.value, 10) < MIN_TEAM) {
+      setError(ts, 'A team needs at least ' + MIN_TEAM + ' students. Registering on your own? Pick "Individual innovator".');
+      ok = false; first.push(ts);
+    }
     else if (parseInt(ts.value, 10) !== studentCount()) {
       setError(ts, 'Team size says ' + ts.value + ' but ' + studentCount() +
                    ' student' + (studentCount() === 1 ? '' : 's') + ' are filled in.');

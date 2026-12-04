@@ -1,7 +1,7 @@
 # Ideathon 2026 — landing page
 
 MIIC × Codevidhya Ideathon 2026 registration site.
-Last worked on: **3 December 2026**
+Last worked on: **4 December 2026**
 
 ---
 
@@ -13,7 +13,8 @@ Last worked on: **3 December 2026**
 | `terms.html` | Terms & Conditions / privacy notice (18 sections) |
 | `style.css` | All styling for both pages |
 | `app.js` | Popup logic, validation, sends data to the Google Sheet |
-| `assets/how-to-apply.mp4` | The "how to register" video in the hero |
+| `assets/students-presenting.svg` | Hero illustration — students presenting their idea |
+| `assets/how-to-apply.mp4` | Old hero video. **No longer used** — safe to delete (9.6 MB) |
 | `assets/favicon-mark.png` | Browser tab icon |
 | `google-apps-script.gs` | Reference copy of the code running in the Sheet |
 | `summary-addon.gs` | Reference copy of the Summary dashboard code |
@@ -34,6 +35,12 @@ spreadsheet — it cannot reach anything else in Google Drive.
 
 **One registration per email** is enforced inside the Apps Script, so it cannot
 be bypassed by clearing the browser or switching device.
+
+**How a team is stored:** one row per student, all sharing the same Registration
+ID, Team Name and Theme. Column M (`Role`) reads `Captain`, `Member` or
+`Individual`. A team is **2 to 6 students**; anyone taking part alone uses the
+*Individual innovator* chip. Both the form and the Apps Script enforce that
+range, so the rule holds even if someone posts to the URL directly.
 
 ### The Google Sheet has two tabs
 - **Registrations** — row 1 title bar, row 2 headings, data from row 3
@@ -64,6 +71,9 @@ Testing helpers:
 
 ## STILL TO DO
 
+0. **Publish the Apps Script.** Pasting the code is not enough — the `/exec`
+   URL serves a frozen version. Deploy → *Manage deployments* → pencil →
+   Version: **New version** → Deploy. See `WHY-TEAM-MEMBERS-NOT-SAVING.txt`.
 1. **Delete the test registrations** from the Sheet (rows added while testing).
 2. **Put the site online.** It currently only exists on this laptop, so students
    cannot reach it. Free options: Netlify (drag this folder onto their site),
@@ -86,4 +96,4 @@ Testing helpers:
 
 The `?v=NN` on the `style.css` and `app.js` links in both HTML files is a
 cache-buster. **Bump the number** after changing CSS or JS, or browsers will
-keep serving the old file. Currently at `v=16`.
+keep serving the old file. Currently at `v=17`.

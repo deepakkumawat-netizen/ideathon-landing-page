@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=16">
+<link rel="stylesheet" href="style.css?v=17">
 </head>
 <body>
 
@@ -55,14 +55,12 @@
           <span class="video-tag">HOW TO REGISTER</span>
           <h2>Signing up is<br>the easy part.</h2>
         </div>
-        <div class="video-frame">
-          <video id="howToVideo" controls preload="metadata" playsinline>
-            <source src="assets/how-to-apply.mp4" type="video/mp4">
-            Your browser cannot play this video. <a href="assets/how-to-apply.mp4">Download it instead.</a>
-          </video>
+        <div class="hero-shot">
+          <img src="assets/students-presenting.svg" width="880" height="560"
+               alt="Students on stage presenting their idea, one pointing at a screen showing a rising chart and a bright idea bulb">
         </div>
         <div class="video-foot">
-          <div><strong>Pick your entry</strong><span>Solo or a team of up to 6</span></div>
+          <div><strong>Pick your entry</strong><span>On your own, or a team of 2 to 6</span></div>
           <div><strong>Fill the basic details</strong><span>Name, grade, school, city, contact</span></div>
           <div><strong>You are in</strong><span>Round 1 details reach you by email</span></div>
         </div>
@@ -335,7 +333,7 @@
             <input type="radio" name="participation" value="Team" checked>
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="9" cy="8" r="3.2"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><circle cx="17.5" cy="9" r="2.4"/><path d="M15 20a5.6 5.6 0 0 1 6.8-4.4"/></svg>
             <strong>We are a team</strong>
-            <span>1 to 6 students</span>
+            <span>2 to 6 students</span>
             <i class="tick">&#10003;</i>
           </label>
           <label class="choice">
@@ -359,7 +357,7 @@
             <label for="teamSize">Team Size</label>
             <select id="teamSize" name="team_size">
               <option value="">Select</option>
-              <option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option>
+              <option>2</option><option>3</option><option>4</option><option>5</option><option>6</option>
             </select>
             <small class="err"></small>
           </div>
@@ -473,13 +471,12 @@
       <div class="field">
         <label for="theme">Theme you are most interested in</label>
         <select id="theme" name="theme">
-          <option value="">Select a theme</option>
           <option>Healthcare</option>
           <option>Rural Development</option>
           <option>Education</option>
           <option>Sustainability</option>
           <option>Innovation for Good</option>
-          <option>Not sure yet</option>
+          <option selected>Not sure yet</option>
         </select>
         <small class="err"></small>
       </div>
@@ -508,6 +505,6 @@
   </div>
 </div>
 
-<script src="app.js?v=16"></script>
+<script src="app.js?v=17"></script>
 </body>
 </html>

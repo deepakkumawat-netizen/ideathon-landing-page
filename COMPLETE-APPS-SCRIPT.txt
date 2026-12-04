@@ -1,7 +1,7 @@
 // ###################################################################
 // #                                                                 #
 // #   IDEATHON 2026  -  COMPLETE APPS SCRIPT                        #
-// #   Both files, rewritten for teams. 4 December 2026.             #
+// #   Both files. Teams are 2 to 6 students. 4 Dec 2026.            #
 // #                                                                 #
 // ###################################################################
 //
@@ -64,6 +64,9 @@
 //
 // HOW TO CHECK IT WORKED
 // ===================================================================
+// A team is now 2 to 6 students. Anyone taking part alone must use
+// the "Individual innovator" chip instead.
+//
 // Register a test team of 2 students on the site.
 // The sheet should get TWO rows, one per student, sharing the same
 // Registration ID and Team Name, with Role reading Captain then Member:
@@ -202,6 +205,19 @@ function doPost(e) {
         grade     : m.grade || '',
         role      : 'Member'
       });
+    }
+
+    // ---- a team is 2 to 6 students ----
+    // The form already blocks this, but the form runs on the student's
+    // own browser, so the sheet checks it again for itself.
+    if (isTeam && students.length < 2) {
+      return json_({ result: 'error',
+                     message: 'A team needs at least 2 students. ' +
+                              'Register as an Individual innovator to take part alone.' });
+    }
+    if (students.length > 6) {
+      return json_({ result: 'error',
+                     message: 'A team can hold at most 6 students.' });
     }
 
     // ---- every student needs an email, and none may repeat ----
@@ -361,7 +377,7 @@ function getSheet_() {
     sheet.setFrozenRows(2);
 
     // helpful hover notes so a viewer knows what each column means
-    sheet.getRange(2, 3).setNote('Individual innovator or a team of 1-6 students');
+    sheet.getRange(2, 3).setNote('Individual innovator, or a team of 2-6 students');
     sheet.getRange(2, 4).setNote('Shows "-" for individual entries');
     sheet.getRange(2, 8).setNote('Student grade, 6 to 12');
     sheet.getRange(2, 12).setNote('Theme the student chose on the form (required)');
@@ -422,8 +438,7 @@ function json_(obj) {
     .setMimeType(ContentService.MimeType.JSON);
 }
 
-// ###################################################################
-// #   END OF PART 1                                                 #
+
 // ###################################################################
 //
 //
@@ -490,14 +505,14 @@ function buildSummary() {
   // ---------- headline tiles (each spans 2 columns, all equal width) ----------
   // every student now has their own row, so column G counts students
   tile_(s, 5, 2, 'TOTAL STUDENTS', '=COUNTA(' + DATA + '!G3:G)', '#1C6EF2');
-  // A student joining alone can arrive two ways: the "Individual innovator"
-  // chip, or the "We are a team" chip (the default) left at size 1. Both are
-  // one student, so both count as solo; a team only counts from 2 upward.
+  // A team is now always 2 to 6 students, so anyone taking part alone came
+  // in through the "Individual innovator" chip. The second term is only a
+  // safety net for any size-1 row saved before that rule came in.
   tile_(s, 5, 4, 'SOLO STUDENTS',
         '=COUNTIF(' + DATA + '!C3:C,"Individual")+COUNTIFS(' + DATA + '!C3:C,"Team",' + DATA + '!E3:E,1)',
         '#F6821F');
   // only the Captain row is counted, so a team of four counts once
-  tile_(s, 5, 6, 'TEAMS (2+)',
+  tile_(s, 5, 6, 'TEAMS',
         '=COUNTIFS(' + DATA + '!C3:C,"Team",' + DATA + '!E3:E,">=2",' + DATA + '!M3:M,"Captain")',
         '#35A353');
 
@@ -594,6 +609,7 @@ function writeBlock_(sheet, row, col, rows) {
     .setBorder(true, true, true, true, true, true, '#E3EAF5',
                SpreadsheetApp.BorderStyle.SOLID);
 }
+
 
 // ###################################################################
 // #   END OF PART 2                                                 #
