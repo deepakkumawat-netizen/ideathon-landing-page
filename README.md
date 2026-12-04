@@ -111,22 +111,26 @@ Deploy → *Manage deployments* → pencil → Version: **New version** → Depl
 
 ---
 
+The Sheet is clean: every test email used during that run was checked
+afterwards through the live `?email=` lookup and all nine came back **gone**.
+No `ZZTEST` rows remain.
+
+---
+
 ## STILL TO DO
 
-1. **Delete the test registrations** — rows 3–7, Registration ID `IDE26-7DGRQ`,
-   all named `ZZTEST…`. Then run `setupAll` once so the Summary recounts.
-2. **Put the site online.** `render.yaml` is ready — in the Render dashboard:
+1. **Put the site online.** `render.yaml` is ready — in the Render dashboard:
    **New → Blueprint → pick `ideathon-landing-page` → Apply**. Nothing to fill
    in. Every push to `main` redeploys by itself. The Sheet connection works
    from any domain, so no code changes are needed.
-3. **Decide on `ALLOW_CLOSE`.** Currently the popup can be dismissed. Setting it
+2. **Decide on `ALLOW_CLOSE`.** Currently the popup can be dismissed. Setting it
    to `false` forces registration before seeing the page — raises sign-ups from
    people already interested, but loses visitors who wanted to read what the
    Ideathon is first.
-4. **Optional: spam protection.** The Web App URL is visible in `app.js` (normal
+3. **Optional: spam protection.** The Web App URL is visible in `app.js` (normal
    for a static site). Anyone who views source could append junk rows. A shared
    secret key checked by the Apps Script would stop that.
-5. **Optional:** replace the reproduced favicon with an official logo file, and
+4. **Optional:** replace the reproduced favicon with an official logo file, and
    check the Terms text against the original wording (it was transcribed from a
    screenshot).
 
