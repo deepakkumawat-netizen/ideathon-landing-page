@@ -14,10 +14,11 @@ Last worked on: **4 December 2026**
 | `style.css` | All styling for both pages |
 | `app.js` | Popup logic, validation, sends data to the Google Sheet |
 | `assets/students-presenting.svg` | Hero illustration — students presenting their idea |
-| `assets/how-to-apply.mp4` | Old hero video. **No longer used** — safe to delete (9.6 MB) |
 | `assets/favicon-mark.png` | Browser tab icon |
-| `google-apps-script.gs` | Reference copy of the code running in the Sheet |
-| `summary-addon.gs` | Reference copy of the Summary dashboard code |
+| `apps-script.gs` | **The whole Sheet script, one file.** Source of truth |
+| `COMPLETE-APPS-SCRIPT.txt` | The same code with paste-and-deploy instructions on top |
+| `tests/runtests.js` | 31 checks on `apps-script.gs`, run with `node runtests.js` |
+| `tests/mocksheet.js` | A stand-in for Google's Sheet API, so the tests need no network |
 | `SETUP-GOOGLE-SHEET.txt` | How the Sheet connection was set up |
 
 ---
@@ -41,6 +42,18 @@ ID, Team Name and Theme. Column M (`Role`) reads `Captain`, `Member` or
 `Individual`. A team is **2 to 6 students**; anyone taking part alone uses the
 *Individual innovator* chip. Both the form and the Apps Script enforce that
 range, so the rule holds even if someone posts to the URL directly.
+
+### Testing the Apps Script without touching the real Sheet
+
+```
+cd C:\ideathon\tests
+node runtests.js
+```
+
+`mocksheet.js` stands in for Google's Sheet API, so `apps-script.gs` runs
+unchanged in Node and the tests show exactly which rows it would write — teams
+of 1/2/5/7, a lone student, missing emails, repeated emails, and the Summary
+formulas. Run this after any change to the script, **before** deploying.
 
 ### The Google Sheet has two tabs
 - **Registrations** — row 1 title bar, row 2 headings, data from row 3
@@ -73,7 +86,8 @@ Testing helpers:
 
 0. **Publish the Apps Script.** Pasting the code is not enough — the `/exec`
    URL serves a frozen version. Deploy → *Manage deployments* → pencil →
-   Version: **New version** → Deploy. See `WHY-TEAM-MEMBERS-NOT-SAVING.txt`.
+   Version: **New version** → Deploy. Instructions are at the top of
+   `COMPLETE-APPS-SCRIPT.txt`. Until this is done, teams save only the captain.
 1. **Delete the test registrations** from the Sheet (rows added while testing).
 2. **Put the site online.** It currently only exists on this laptop, so students
    cannot reach it. Free options: Netlify (drag this folder onto their site),
