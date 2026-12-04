@@ -54,15 +54,17 @@ function buildSummary() {
     .setFontSize(10).setFontColor('#7A8AA3').setHorizontalAlignment('center');
 
   // ---------- headline tiles (each spans 2 columns, all equal width) ----------
-  tile_(s, 5, 2, 'TOTAL REGISTRATIONS', '=COUNTA(' + DATA + '!G3:G)',             '#1C6EF2');
+  // every student now has their own row, so column G counts students
+  tile_(s, 5, 2, 'TOTAL STUDENTS', '=COUNTA(' + DATA + '!G3:G)', '#1C6EF2');
   // A student joining alone can arrive two ways: the "Individual innovator"
   // chip, or the "We are a team" chip (the default) left at size 1. Both are
   // one student, so both count as solo; a team only counts from 2 upward.
   tile_(s, 5, 4, 'SOLO STUDENTS',
         '=COUNTIF(' + DATA + '!C3:C,"Individual")+COUNTIFS(' + DATA + '!C3:C,"Team",' + DATA + '!E3:E,1)',
         '#F6821F');
+  // only the Captain row is counted, so a team of four counts once
   tile_(s, 5, 6, 'TEAMS (2+)',
-        '=COUNTIFS(' + DATA + '!C3:C,"Team",' + DATA + '!E3:E,">=2")',
+        '=COUNTIFS(' + DATA + '!C3:C,"Team",' + DATA + '!E3:E,">=2",' + DATA + '!M3:M,"Captain")',
         '#35A353');
 
   // ---------- row of three blocks ----------
@@ -78,8 +80,10 @@ function buildSummary() {
 
   var themes = ['Healthcare', 'Rural Development', 'Education',
                 'Sustainability', 'Innovation for Good', 'Not sure yet'];
+  // the theme belongs to the whole entry, so skip the Member rows or a
+  // team of four would count its theme four times
   writeBlock_(s, 10, 4, themes.map(function (t) {
-    return [t, '=COUNTIF(' + DATA + '!L3:L,"' + t + '")'];
+    return [t, '=COUNTIFS(' + DATA + '!L3:L,"' + t + '",' + DATA + '!M3:M,"<>Member")'];
   }));
 
   // city column is J on the Registrations tab.
@@ -92,7 +96,7 @@ function buildSummary() {
 
   // ---------- bottom row ----------
   head_(s, 21, 2, 'TOP SCHOOLS');
-  head_(s, 21, 4, 'LAST 10 REGISTRATIONS');
+  head_(s, 21, 4, 'LAST 10 REGISTRATIONS');  // captains and individuals only
   s.getRange(21, 4, 1, 4).setNote(
     'Name, Grade, School and City of the ten most recent entries.');
 
@@ -104,8 +108,8 @@ function buildSummary() {
 
   // F=Full Name, H=Grade, I=School, J=City — ordered by A (Timestamp)
   s.getRange(22, 4).setFormula(
-    '=IF(COUNTA(' + DATA + '!F3:F)=0,"No registrations yet",IFERROR(QUERY(' + DATA + '!A3:J,' +
-    '"select F, H, I, J where F is not null order by A desc limit 10",0),' +
+    '=IF(COUNTA(' + DATA + '!F3:F)=0,"No registrations yet",IFERROR(QUERY(' + DATA + '!A3:M,' +
+    '"select F, H, I, J where F is not null and M <> ' + "'Member'" + ' order by A desc limit 10",0),' +
     '"No registrations yet"))');
 
   s.setActiveSelection('B2');

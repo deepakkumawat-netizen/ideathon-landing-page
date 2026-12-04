@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=15">
+<link rel="stylesheet" href="style.css?v=16">
 </head>
 <body>
 
@@ -366,33 +366,78 @@
         </div>
       </div>
 
-      <div class="panel">
-        <p class="panel-title">Your details</p>
-        <div class="field">
-          <label for="fullName">Full Name</label>
-          <input type="text" id="fullName" name="full_name" placeholder="Your full name" autocomplete="name">
-          <small class="err"></small>
-        </div>
-        <div class="field">
-          <label for="email">Email ID</label>
-          <input type="email" id="email" name="email" placeholder="Your or your parent's email" autocomplete="email">
-          <small class="err"></small>
-        </div>
-        <div class="field">
-          <label>Grade</label>
-          <div class="grades" id="grades">
-            <button type="button" class="grade" data-grade="6">6</button>
-            <button type="button" class="grade" data-grade="7">7</button>
-            <button type="button" class="grade" data-grade="8">8</button>
-            <button type="button" class="grade" data-grade="9">9</button>
-            <button type="button" class="grade" data-grade="10">10</button>
-            <button type="button" class="grade" data-grade="11">11</button>
-            <button type="button" class="grade" data-grade="12">12</button>
+      <div id="studentsWrap">
+        <div class="panel student-card" id="captainCard">
+          <p class="panel-title">
+            <span class="stu-n">Your details</span>
+            <span class="cap-badge" hidden>TEAM CAPTAIN</span>
+          </p>
+          <div class="field">
+            <label for="fullName">Full Name</label>
+            <input type="text" id="fullName" name="full_name" class="stu-name" placeholder="Your full name" autocomplete="name">
+            <small class="err"></small>
           </div>
-          <input type="hidden" name="grade" id="gradeInput">
-          <small class="err" id="gradeErr"></small>
+          <div class="field">
+            <label for="email">Email ID</label>
+            <input type="email" id="email" name="email" class="stu-email" placeholder="Your or your parent's email" autocomplete="email">
+            <small class="err"></small>
+          </div>
+          <div class="field">
+            <label>Grade</label>
+            <div class="grades">
+              <button type="button" class="grade" data-grade="6">6</button>
+              <button type="button" class="grade" data-grade="7">7</button>
+              <button type="button" class="grade" data-grade="8">8</button>
+              <button type="button" class="grade" data-grade="9">9</button>
+              <button type="button" class="grade" data-grade="10">10</button>
+              <button type="button" class="grade" data-grade="11">11</button>
+              <button type="button" class="grade" data-grade="12">12</button>
+            </div>
+            <input type="hidden" name="grade" id="gradeInput" class="grade-input">
+            <small class="err grade-err" id="gradeErr"></small>
+          </div>
         </div>
       </div>
+
+      <div id="addMemberWrap" hidden>
+        <button type="button" class="add-member" id="addMemberBtn">
+          + Add member (<span id="memCount">1</span> of 6)
+        </button>
+        <small class="err" id="memberErr"></small>
+      </div>
+
+      <template id="memberTpl">
+        <div class="panel student-card member-card">
+          <p class="panel-title">
+            <span class="stu-n">Student</span>
+            <button type="button" class="rm-member" aria-label="Remove this student">&times;</button>
+          </p>
+          <div class="field">
+            <label>Full Name</label>
+            <input type="text" class="stu-name" placeholder="Student's full name" autocomplete="off">
+            <small class="err"></small>
+          </div>
+          <div class="field">
+            <label>Email ID</label>
+            <input type="email" class="stu-email" placeholder="Student's or parent's email" autocomplete="off">
+            <small class="err"></small>
+          </div>
+          <div class="field">
+            <label>Grade</label>
+            <div class="grades">
+              <button type="button" class="grade" data-grade="6">6</button>
+              <button type="button" class="grade" data-grade="7">7</button>
+              <button type="button" class="grade" data-grade="8">8</button>
+              <button type="button" class="grade" data-grade="9">9</button>
+              <button type="button" class="grade" data-grade="10">10</button>
+              <button type="button" class="grade" data-grade="11">11</button>
+              <button type="button" class="grade" data-grade="12">12</button>
+            </div>
+            <input type="hidden" class="grade-input">
+            <small class="err grade-err"></small>
+          </div>
+        </div>
+      </template>
 
       <div class="grid-2">
         <div class="field">
@@ -463,6 +508,6 @@
   </div>
 </div>
 
-<script src="app.js?v=15"></script>
+<script src="app.js?v=16"></script>
 </body>
 </html>

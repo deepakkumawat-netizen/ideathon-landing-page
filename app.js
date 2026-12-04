@@ -50,6 +50,8 @@ function clearForm () {
   const choices = document.querySelectorAll('.choice');
   choices.forEach((c, i) => c.classList.toggle('selected', i === 0));
   if (choices[0]) choices[0].querySelector('input').checked = true;
+  removeAllMembers();
+  applyMode();
   clearErrors();
   clearDraft();
 }
@@ -89,21 +91,115 @@ document.querySelectorAll('.choice').forEach(choice => {
     document.querySelectorAll('.choice').forEach(c => c.classList.remove('selected'));
     choice.classList.add('selected');
     choice.querySelector('input').checked = true;
-    teamOnly.hidden = choice.querySelector('input').value !== 'Team';
+    applyMode();
     saveDraft();
   });
 });
 
-/* ---------- grade picker ---------- */
-const gradeInput = document.getElementById('gradeInput');
-document.querySelectorAll('.grade').forEach(g => {
-  g.addEventListener('click', () => {
-    document.querySelectorAll('.grade').forEach(x => x.classList.remove('on'));
-    g.classList.add('on');
-    gradeInput.value = g.dataset.grade;
-    document.getElementById('gradeErr').textContent = '';
-    saveDraft();
+function isTeamMode () {
+  const picked = document.querySelector('input[name=participation]:checked');
+  return !!picked && picked.value === 'Team';
+}
+
+/* show or hide everything that only makes sense for a team */
+function applyMode () {
+  const team = isTeamMode();
+  teamOnly.hidden = !team;
+  addMemberWrap.hidden = !team;
+  captainCard.querySelector('.cap-badge').hidden = !team;
+  if (!team) removeAllMembers();
+  renumberStudents();
+}
+
+/* ============================================================
+   TEAM MEMBERS  (students 2 to 6)
+   Each one gets their own card, and every card ends up as its
+   own row in the sheet. The Team Size dropdown and the number
+   of cards are kept in step with each other, in both
+   directions, so the two can never disagree.
+   ============================================================ */
+const MAX_STUDENTS   = 6;
+const studentsWrap   = document.getElementById('studentsWrap');
+const captainCard    = document.getElementById('captainCard');
+const addMemberWrap  = document.getElementById('addMemberWrap');
+const addMemberBtn   = document.getElementById('addMemberBtn');
+const memberTpl      = document.getElementById('memberTpl');
+const teamSizeEl     = document.getElementById('teamSize');
+
+function memberCards ()  { return Array.from(studentsWrap.querySelectorAll('.member-card')); }
+function studentCount () { return 1 + memberCards().length; }
+
+/* "Student 1 / Student 2 ..." and the count on the button */
+function renumberStudents () {
+  const team = isTeamMode();
+  captainCard.querySelector('.stu-n').textContent = team ? 'Student 1' : 'Your details';
+  memberCards().forEach((c, i) => {
+    c.querySelector('.stu-n').textContent = 'Student ' + (i + 2);
   });
+  const n = studentCount();
+  document.getElementById('memCount').textContent = n;
+  addMemberBtn.disabled = n >= MAX_STUDENTS;
+}
+
+function addMember (silent) {
+  if (studentCount() >= MAX_STUDENTS) return null;
+  const card = memberTpl.content.firstElementChild.cloneNode(true);
+  studentsWrap.appendChild(card);
+  renumberStudents();
+  if (!silent) { syncSizeToCards(); saveDraft(); }
+  return card;
+}
+
+function removeMember (card, silent) {
+  card.remove();
+  renumberStudents();
+  if (!silent) { syncSizeToCards(); saveDraft(); }
+}
+
+function removeAllMembers () {
+  memberCards().forEach(c => c.remove());
+}
+
+/* card count -> dropdown */
+function syncSizeToCards () {
+  if (teamSizeEl) teamSizeEl.value = String(studentCount());
+  document.getElementById('memberErr').textContent = '';
+}
+
+/* dropdown -> card count */
+function syncCardsToSize () {
+  const want = parseInt(teamSizeEl.value, 10);
+  if (!want) return;
+  while (studentCount() < want && studentCount() < MAX_STUDENTS) addMember(true);
+  while (studentCount() > want) removeMember(memberCards().pop(), true);
+  renumberStudents();
+}
+
+addMemberBtn.addEventListener('click', () => {
+  const card = addMember(false);
+  if (card) card.querySelector('.stu-name').focus();
+});
+
+/* the remove button lives inside cloned cards, so listen on the wrapper */
+studentsWrap.addEventListener('click', e => {
+  const btn = e.target.closest('.rm-member');
+  if (btn) removeMember(btn.closest('.member-card'), false);
+});
+
+if (teamSizeEl) teamSizeEl.addEventListener('change', () => { syncCardsToSize(); saveDraft(); });
+
+/* ---------- grade picker (one per student card) ---------- */
+const gradeInput = document.getElementById('gradeInput');
+studentsWrap.addEventListener('click', e => {
+  const g = e.target.closest('.grade');
+  if (!g) return;
+  const card = g.closest('.student-card');
+  card.querySelectorAll('.grade').forEach(x => x.classList.remove('on'));
+  g.classList.add('on');
+  card.querySelector('.grade-input').value = g.dataset.grade;
+  const err = card.querySelector('.grade-err');
+  if (err) err.textContent = '';
+  saveDraft();
 });
 
 /* every keystroke and every dropdown change goes straight into the draft */
@@ -167,6 +263,11 @@ function saveDraft () {
     d.participation = picked ? picked.value : '';
     const agree = document.getElementById('agree');
     d.agree = !!(agree && agree.checked);
+    d.members = Array.from(document.querySelectorAll('.member-card')).map(c => ({
+      name  : c.querySelector('.stu-name').value,
+      email : c.querySelector('.stu-email').value,
+      grade : c.querySelector('.grade-input').value
+    }));
     localStorage.setItem(DRAFT_KEY, JSON.stringify(d));
   } catch (_) {}
 }
@@ -199,6 +300,22 @@ function restoreDraft () {
 
   const agree = document.getElementById('agree');
   if (agree) agree.checked = !!d.agree;
+
+  /* rebuild the member cards exactly as they were left */
+  removeAllMembers();
+  (d.members || []).forEach(m => {
+    const card = addMember(true);
+    if (!card) return;
+    card.querySelector('.stu-name').value  = m.name  || '';
+    card.querySelector('.stu-email').value = m.email || '';
+    if (m.grade) {
+      card.querySelector('.grade-input').value = m.grade;
+      card.querySelectorAll('.grade').forEach(g =>
+        g.classList.toggle('on', g.dataset.grade === m.grade));
+    }
+  });
+  applyMode();
+  if (d.teamSize) teamSizeEl.value = d.teamSize;
 }
 
 function clearDraft () {
@@ -247,19 +364,38 @@ function validate () {
   let ok = true;
   const first = [];
 
-  const name = document.getElementById('fullName');
-  if (name.value.trim().length < 3) { setError(name, 'Please enter your full name.'); ok = false; first.push(name); }
+  /* every student card is checked the same way: name, email, grade.
+     seen{} also catches the same email typed twice inside one team. */
+  const seen = {};
+  document.querySelectorAll('.student-card').forEach((card, i) => {
+    const who  = i === 0 ? 'your' : 'this student’s';
+    const nEl  = card.querySelector('.stu-name');
+    const eEl  = card.querySelector('.stu-email');
+    const gEl  = card.querySelector('.grade-input');
+    const gErr = card.querySelector('.grade-err');
 
-  const email = document.getElementById('email');
-  const emailVal = email.value.trim();
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(emailVal)) {
-    setError(email, 'Please enter a valid email address.'); ok = false; first.push(email);
-  } else if (emailUsedHere(emailVal)) {
-    setError(email, 'This email is already registered. Use a different email address.');
-    ok = false; first.push(email);
-  }
+    if (nEl.value.trim().length < 3) {
+      setError(nEl, 'Please enter ' + who + ' full name.'); ok = false; first.push(nEl);
+    }
 
-  if (!gradeInput.value) { document.getElementById('gradeErr').textContent = 'Please select your grade.'; ok = false; }
+    const ev = eEl.value.trim().toLowerCase();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(ev)) {
+      setError(eEl, 'Please enter a valid email address.'); ok = false; first.push(eEl);
+    } else if (seen[ev]) {
+      setError(eEl, 'This email is already used by another student in this team.');
+      ok = false; first.push(eEl);
+    } else if (emailUsedHere(ev)) {
+      setError(eEl, 'This email is already registered. Use a different email address.');
+      ok = false; first.push(eEl);
+    } else {
+      seen[ev] = true;
+    }
+
+    if (!gEl.value) {
+      if (gErr) gErr.textContent = 'Please select the grade.';
+      ok = false;
+    }
+  });
 
   const school = document.getElementById('school');
   if (school.value.trim().length < 3) { setError(school, 'Please enter your school name.'); ok = false; first.push(school); }
@@ -275,6 +411,11 @@ function validate () {
     const ts = document.getElementById('teamSize');
     if (tn.value.trim().length < 2) { setError(tn, 'Please enter a team name.'); ok = false; first.push(tn); }
     if (!ts.value) { setError(ts, 'Select your team size.'); ok = false; first.push(ts); }
+    else if (parseInt(ts.value, 10) !== studentCount()) {
+      setError(ts, 'Team size says ' + ts.value + ' but ' + studentCount() +
+                   ' student' + (studentCount() === 1 ? '' : 's') + ' are filled in.');
+      ok = false; first.push(ts);
+    }
   }
 
   const theme = document.getElementById('theme');
@@ -314,7 +455,15 @@ form.addEventListener('submit', async e => {
     school        : document.getElementById('school').value.trim(),
     city          : document.getElementById('city').value.trim(),
     phone         : '+91' + phoneEl.value,
-    theme         : document.getElementById('theme').value || 'Not sure yet'
+    theme         : document.getElementById('theme').value || 'Not sure yet',
+    /* students 2..6. The captain is already in full_name/email/grade above,
+       so the sheet writes one row for the captain plus one for each of
+       these, all sharing the same Registration ID. */
+    members       : Array.from(document.querySelectorAll('.member-card')).map(c => ({
+      full_name : c.querySelector('.stu-name').value.trim(),
+      email     : c.querySelector('.stu-email').value.trim(),
+      grade     : c.querySelector('.grade-input').value
+    }))
   };
 
   submitBtn.disabled = true;
@@ -352,6 +501,7 @@ form.addEventListener('submit', async e => {
     if (out.result !== 'success') throw new Error(out.message || 'Sheet rejected the entry');
 
     rememberEmail(data.email);
+    data.members.forEach(m => rememberEmail(m.email));
     clearDraft();
     showSuccess(regId);
   } catch (err) {
@@ -429,7 +579,9 @@ function autoOpenForm () {
    for the 9 MB video's metadata and the Google Fonts, so on a slow phone the
    popup could have appeared many seconds late, or not at all. The script sits
    at the end of <body>, so the page is already usable by the time this runs. */
-/* put back anything typed before the page was left */
+/* set the form to match the chip that is selected (Team by default),
+   then put back anything typed before the page was left */
+applyMode();
 restoreDraft();
 
 setTimeout(autoOpenForm, CONFIG.AUTO_OPEN_DELAY);

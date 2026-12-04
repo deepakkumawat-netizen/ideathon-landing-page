@@ -1,7 +1,7 @@
 // ###################################################################
 // #                                                                 #
 // #   IDEATHON 2026  -  COMPLETE APPS SCRIPT                        #
-// #   Both files, ready to paste. Written 4 December 2026.          #
+// #   Rewritten for teams. Both files. 4 December 2026.             #
 // #                                                                 #
 // ###################################################################
 //
@@ -10,21 +10,25 @@
 // nothing breaks. Only the real code matters.
 //
 //
-// ABOUT THE ERROR YOU SAW
+// WHAT CHANGED AND WHY YOU MUST REPLACE BOTH FILES
 // ===================================================================
-//   "Attempted to execute buildSummary, but could not save."
+// The form now collects every team member, not just one student.
+// A team of four asks for four names, four emails and four grades.
 //
-// Your Sheet and your data are fine. This is a SAVE failure, not a
-// run failure. Apps Script tried to save the file, the save was
-// rejected, so your code never ran at all.
+// So the sheet now stores ONE ROW PER STUDENT. A team of four writes
+// four rows, all sharing the same Registration ID and Team Name:
 //
-// Apps Script refuses to save a file it cannot read as valid code.
-// So this nearly always means a syntax error was left behind while
-// editing by hand - a half-deleted line, a lost bracket, a broken
-// quote.
+//   RegID    Team Name     Full Name     Grade   Role
+//   IDE26-A  Rocket Squad  Ravi Sharma   9       Captain
+//   IDE26-A  Rocket Squad  Priya Nair    8       Member
+//   IDE26-A  Rocket Squad  Arjun Rao     10      Member
 //
-// The cure: stop editing line by line. Replace each whole file with
-// the clean copy below.
+// A new Role column (M) says Captain, Member or Individual. It was
+// added at the END on purpose, so every existing column keeps its
+// letter and nothing you already have breaks.
+//
+// The old script only knew how to write one row, so it would silently
+// drop every member but the first. Both files must be replaced.
 //
 //
 // YOUR PROJECT HAS TWO FILES
@@ -50,16 +54,24 @@
 //   6. Press  Ctrl+S  and WAIT until it shows "Project saved"
 //         >> never press Run before it has saved <<
 //
-// Once BOTH files are saved:
-//   - choose  setupSheet    in the dropdown and Run  (only needed if
-//     your Registrations tab does not exist yet - safe either way)
-//   - choose  buildSummary  in the dropdown and Run
 //
-// buildSummary is always safe to re-run. It rebuilds the Summary tab
-// from scratch and never touches your registration data.
+// THEN RUN THESE TWO, IN THIS ORDER
+// ===================================================================
+//   1. choose  setupSheet    in the dropdown and press Run
+//        -> adds the new Role heading to your existing sheet and
+//           widens the blue banner. It does NOT touch your data.
+//
+//   2. choose  buildSummary  in the dropdown and press Run
+//        -> rebuilds the dashboard for one-row-per-student.
+//           Safe to run as often as you like.
+//
+// After that the Summary tab reads:
+//     TOTAL STUDENTS  - every student, members included
+//     SOLO STUDENTS   - individuals and one-person teams
+//     TEAMS (2+)      - counted once per team, not once per member
 //
 //
-// IF IT STILL SAYS "could not save"
+// IF IT SAYS "could not save"
 // ===================================================================
 //  a) Look down the LEFT EDGE of the code for a red dot or red
 //     underline - that marks the broken line.
@@ -76,7 +88,7 @@
 //
 // ###################################################################
 // #   PART 1 of 2   -   FILE NAME:  Code                            #
-// #   (the registration receiver)                                   #
+// #   (receives registrations, one row per student)                 #
 // ###################################################################
 
 /**
@@ -106,10 +118,11 @@ var HEADERS = [
   'School Name',
   'City',
   'Contact Number',
-  'Theme'
+  'Theme',
+  'Role'
 ];
 
-var WIDTHS = [160, 130, 120, 150, 90, 180, 230, 70, 250, 130, 140, 170];
+var WIDTHS = [160, 130, 120, 150, 90, 180, 230, 70, 250, 130, 140, 170, 90];
 
 
 /* =============================================================
@@ -157,52 +170,103 @@ function doPost(e) {
   var lock = LockService.getScriptLock();
 
   try {
-    lock.waitLock(30000); // stops two submissions writing to the same row
+    lock.waitLock(30000); // stops two submissions writing to the same rows
 
-    var data = JSON.parse(e.postData.contents);
+    var data  = JSON.parse(e.postData.contents);
     var sheet = getSheet_();
 
-    // ---- ONE REGISTRATION PER EMAIL ----
-    var email = String(data.email || '').trim();
-    if (!email) {
-      return json_({ result: 'error', message: 'Email address is required.' });
+    // ---- build the full list of students ----
+    // the captain (or a lone individual) first, then any added members.
+    // Each one becomes its own row, all sharing the Registration ID.
+    var isTeam   = String(data.participation || '') === 'Team';
+    var students = [{
+      full_name : String(data.full_name || '').trim(),
+      email     : String(data.email || '').trim(),
+      grade     : data.grade || '',
+      role      : isTeam ? 'Captain' : 'Individual'
+    }];
+
+    var members = Array.isArray(data.members) ? data.members : [];
+    for (var i = 0; i < members.length; i++) {
+      var m = members[i] || {};
+      var mEmail = String(m.email || '').trim();
+      if (!mEmail && !String(m.full_name || '').trim()) continue; // skip blanks
+      students.push({
+        full_name : String(m.full_name || '').trim(),
+        email     : mEmail,
+        grade     : m.grade || '',
+        role      : 'Member'
+      });
     }
 
-    var dupRow = findEmailRow_(sheet, email);
-    if (dupRow > 0) {
-      return json_({
-        result  : 'duplicate',
-        message : 'This email address is already registered for Ideathon 2026.',
-        reg_id  : sheet.getRange(dupRow, 2).getValue(),
-        name    : sheet.getRange(dupRow, 6).getValue(),
-        on      : sheet.getRange(dupRow, 1).getDisplayValue()
-      });
+    // ---- every student needs an email, and none may repeat ----
+    var seen = {};
+    for (var j = 0; j < students.length; j++) {
+      var em = students[j].email;
+      if (!em) {
+        return json_({ result: 'error',
+                       message: 'Every student needs an email address.' });
+      }
+      var key = em.toLowerCase();
+      if (seen[key]) {
+        return json_({ result: 'error',
+                       message: 'The email ' + em + ' is used twice in this team.' });
+      }
+      seen[key] = true;
+    }
+
+    // ---- ONE REGISTRATION PER EMAIL, checked for all of them ----
+    // Done before any writing, so a team is never half saved.
+    for (var k = 0; k < students.length; k++) {
+      var dupRow = findEmailRow_(sheet, students[k].email);
+      if (dupRow > 0) {
+        return json_({
+          result  : 'duplicate',
+          message : 'This email address is already registered for Ideathon 2026.',
+          email   : students[k].email,
+          reg_id  : sheet.getRange(dupRow, 2).getValue(),
+          name    : sheet.getRange(dupRow, 6).getValue(),
+          on      : sheet.getRange(dupRow, 1).getDisplayValue()
+        });
+      }
     }
 
     clearPlaceholder_(sheet);
 
-    sheet.appendRow([
-      data.timestamp || new Date(),
-      data.reg_id || '',
-      data.participation || '',
-      data.team_name || '-',
-      data.team_size || '-',
-      data.full_name || '',
-      data.email || '',
-      data.grade || '',
-      data.school || '',
-      data.city || '',
-      data.phone || '',
-      data.theme || ''
-    ]);
+    // ---- write every student as their own row, in one go ----
+    var stamp = data.timestamp || new Date();
+    var rows  = students.map(function (st) {
+      return [
+        stamp,
+        data.reg_id || '',
+        data.participation || '',
+        data.team_name || '-',
+        data.team_size || '-',
+        st.full_name,
+        st.email,
+        st.grade,
+        data.school || '',
+        data.city || '',
+        data.phone || '',
+        data.theme || '',
+        st.role
+      ];
+    });
 
-    var row = sheet.getLastRow();
-    sheet.getRange(row, 1, 1, HEADERS.length)
+    var start = sheet.getLastRow() + 1;
+    sheet.getRange(start, 1, rows.length, HEADERS.length).setValues(rows);
+    sheet.getRange(start, 1, rows.length, HEADERS.length)
          .setVerticalAlignment('middle')
          .setFontSize(10);
-    sheet.getRange(row, 11).setNumberFormat('@'); // keep +91... as text
+    sheet.getRange(start, 11, rows.length, 1).setNumberFormat('@'); // +91... stays text
+    sheet.getRange(start, 5,  rows.length, 1).setNumberFormat('0');  // team size stays a number
 
-    return json_({ result: 'success', row: row, reg_id: data.reg_id });
+    return json_({
+      result  : 'success',
+      row     : start,
+      rows    : rows.length,
+      reg_id  : data.reg_id
+    });
   } catch (err) {
     return json_({ result: 'error', message: String(err) });
   } finally {
@@ -296,12 +360,37 @@ function getSheet_() {
     sheet.getRange(2, 4).setNote('Shows "-" for individual entries');
     sheet.getRange(2, 8).setNote('Student grade, 6 to 12');
     sheet.getRange(2, 12).setNote('Theme the student chose on the form (required)');
+    sheet.getRange(2, 13).setNote('Captain, Member or Individual. A team writes one row per student, all sharing a Registration ID.');
 
     // a light placeholder line so the empty sheet does not look broken
     sheet.getRange(3, 1)
       .setValue('No registrations yet — new entries from the website will appear here automatically.')
       .setFontColor('#8A98AC')
       .setFontStyle('italic');
+  }
+
+  // --- upgrade an older sheet -------------------------------------
+  // The heading block above only runs on a brand new sheet. A sheet that
+  // was set up before teams wrote one row per student still has 12
+  // columns, so add the Role heading on its own and widen the banner.
+  if (sheet.getRange(2, 13).getValue() !== 'Role') {
+    sheet.getRange(2, 13)
+      .setValue('Role')
+      .setFontWeight('bold').setFontSize(11)
+      .setFontColor('#FFFFFF').setBackground('#1C6EF2')
+      .setHorizontalAlignment('left').setVerticalAlignment('middle').setWrap(true)
+      .setNote('Captain, Member or Individual. A team writes one row per student, all sharing a Registration ID.');
+    sheet.setColumnWidth(13, 90);
+
+    var banner = sheet.getRange(1, 1, 1, HEADERS.length);
+    try {
+      banner.breakApart();
+      banner.merge()
+        .setValue('IDEATHON 2026 — STUDENT REGISTRATIONS')
+        .setFontSize(14).setFontWeight('bold')
+        .setFontColor('#FFFFFF').setBackground('#0B2A5B')
+        .setHorizontalAlignment('center').setVerticalAlignment('middle');
+    } catch (ignore) {}
   }
 
   // delete any leftover default "Sheet1"
@@ -394,15 +483,17 @@ function buildSummary() {
     .setFontSize(10).setFontColor('#7A8AA3').setHorizontalAlignment('center');
 
   // ---------- headline tiles (each spans 2 columns, all equal width) ----------
-  tile_(s, 5, 2, 'TOTAL REGISTRATIONS', '=COUNTA(' + DATA + '!G3:G)',             '#1C6EF2');
+  // every student now has their own row, so column G counts students
+  tile_(s, 5, 2, 'TOTAL STUDENTS', '=COUNTA(' + DATA + '!G3:G)', '#1C6EF2');
   // A student joining alone can arrive two ways: the "Individual innovator"
   // chip, or the "We are a team" chip (the default) left at size 1. Both are
   // one student, so both count as solo; a team only counts from 2 upward.
   tile_(s, 5, 4, 'SOLO STUDENTS',
         '=COUNTIF(' + DATA + '!C3:C,"Individual")+COUNTIFS(' + DATA + '!C3:C,"Team",' + DATA + '!E3:E,1)',
         '#F6821F');
+  // only the Captain row is counted, so a team of four counts once
   tile_(s, 5, 6, 'TEAMS (2+)',
-        '=COUNTIFS(' + DATA + '!C3:C,"Team",' + DATA + '!E3:E,">=2")',
+        '=COUNTIFS(' + DATA + '!C3:C,"Team",' + DATA + '!E3:E,">=2",' + DATA + '!M3:M,"Captain")',
         '#35A353');
 
   // ---------- row of three blocks ----------
@@ -418,8 +509,10 @@ function buildSummary() {
 
   var themes = ['Healthcare', 'Rural Development', 'Education',
                 'Sustainability', 'Innovation for Good', 'Not sure yet'];
+  // the theme belongs to the whole entry, so skip the Member rows or a
+  // team of four would count its theme four times
   writeBlock_(s, 10, 4, themes.map(function (t) {
-    return [t, '=COUNTIF(' + DATA + '!L3:L,"' + t + '")'];
+    return [t, '=COUNTIFS(' + DATA + '!L3:L,"' + t + '",' + DATA + '!M3:M,"<>Member")'];
   }));
 
   // city column is J on the Registrations tab.
@@ -432,7 +525,7 @@ function buildSummary() {
 
   // ---------- bottom row ----------
   head_(s, 21, 2, 'TOP SCHOOLS');
-  head_(s, 21, 4, 'LAST 10 REGISTRATIONS');
+  head_(s, 21, 4, 'LAST 10 REGISTRATIONS');  // captains and individuals only
   s.getRange(21, 4, 1, 4).setNote(
     'Name, Grade, School and City of the ten most recent entries.');
 
@@ -444,8 +537,8 @@ function buildSummary() {
 
   // F=Full Name, H=Grade, I=School, J=City — ordered by A (Timestamp)
   s.getRange(22, 4).setFormula(
-    '=IF(COUNTA(' + DATA + '!F3:F)=0,"No registrations yet",IFERROR(QUERY(' + DATA + '!A3:J,' +
-    '"select F, H, I, J where F is not null order by A desc limit 10",0),' +
+    '=IF(COUNTA(' + DATA + '!F3:F)=0,"No registrations yet",IFERROR(QUERY(' + DATA + '!A3:M,' +
+    '"select F, H, I, J where F is not null and M <> ' + "'Member'" + ' order by A desc limit 10",0),' +
     '"No registrations yet"))');
 
   s.setActiveSelection('B2');
