@@ -33,8 +33,6 @@ function openForm () {
     clearForm();
   }
   resetButton();
-  const video = document.getElementById('howToVideo');
-  if (video && !video.paused) video.pause();
   modal.classList.add('open');
   modal.setAttribute('aria-hidden', 'false');
   document.body.classList.add('locked');
