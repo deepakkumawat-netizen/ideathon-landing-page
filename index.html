@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=14">
+<link rel="stylesheet" href="style.css?v=15">
 </head>
 <body>
 
@@ -439,8 +439,15 @@
         <small class="err"></small>
       </div>
 
+      <div class="field consent-field">
+        <div class="consent-check">
+          <input type="checkbox" id="agree" name="agree">
+          <label for="agree">I confirm that a parent or guardian agrees to the <a href="terms.html" target="_blank" rel="noopener" id="termsLink">Terms &amp; Conditions</a> and privacy notice.</label>
+        </div>
+        <small class="err"></small>
+      </div>
+
       <div class="form-foot">
-        <p class="consent">By registering you confirm a parent or guardian agrees to the <a href="terms.html" target="_blank" rel="noopener">Terms &amp; Conditions</a> and privacy notice.</p>
         <button type="submit" class="btn btn-blue btn-lg" id="submitBtn">Submit Registration <span class="arr">&rarr;</span></button>
       </div>
       <p class="form-status" id="formStatus"></p>
@@ -456,6 +463,6 @@
   </div>
 </div>
 
-<script src="app.js?v=14"></script>
+<script src="app.js?v=15"></script>
 </body>
 </html>

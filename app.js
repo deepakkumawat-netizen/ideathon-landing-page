@@ -51,6 +51,7 @@ function clearForm () {
   choices.forEach((c, i) => c.classList.toggle('selected', i === 0));
   if (choices[0]) choices[0].querySelector('input').checked = true;
   clearErrors();
+  clearDraft();
 }
 function closeForm () {
   modal.classList.remove('open');
@@ -89,6 +90,7 @@ document.querySelectorAll('.choice').forEach(choice => {
     choice.classList.add('selected');
     choice.querySelector('input').checked = true;
     teamOnly.hidden = choice.querySelector('input').value !== 'Team';
+    saveDraft();
   });
 });
 
@@ -100,8 +102,18 @@ document.querySelectorAll('.grade').forEach(g => {
     g.classList.add('on');
     gradeInput.value = g.dataset.grade;
     document.getElementById('gradeErr').textContent = '';
+    saveDraft();
   });
 });
+
+/* every keystroke and every dropdown change goes straight into the draft */
+form.addEventListener('input',  saveDraft);
+form.addEventListener('change', saveDraft);
+
+/* the Terms link sits inside the tick box's label, so a plain click would
+   both open the page and flip the tick. Stop it reaching the label. */
+const termsLink = document.getElementById('termsLink');
+if (termsLink) termsLink.addEventListener('click', e => e.stopPropagation());
 
 /* ---------- digits only for phone ---------- */
 const phoneEl = document.getElementById('phone');
@@ -130,6 +142,67 @@ function rememberEmail (email) {
 }
 function emailUsedHere (email) {
   return registeredEmails().indexOf(String(email).trim().toLowerCase()) !== -1;
+}
+
+/* ============================================================
+   KEEP WHAT THEY TYPED
+   Opening the Terms page, hitting Back, or an accidental reload
+   used to wipe the whole form. Every keystroke is now kept in a
+   draft on this device and put back when the page returns.
+   The draft is deleted the moment the entry is saved.
+   ============================================================ */
+var DRAFT_KEY = 'ideathon_draft';
+var DRAFT_FIELDS = ['teamName', 'teamSize', 'fullName', 'email',
+                    'school', 'city', 'phone', 'theme'];
+
+function saveDraft () {
+  try {
+    const d = {};
+    DRAFT_FIELDS.forEach(id => {
+      const el = document.getElementById(id);
+      if (el) d[id] = el.value;
+    });
+    d.grade = gradeInput ? gradeInput.value : '';
+    const picked = document.querySelector('input[name=participation]:checked');
+    d.participation = picked ? picked.value : '';
+    const agree = document.getElementById('agree');
+    d.agree = !!(agree && agree.checked);
+    localStorage.setItem(DRAFT_KEY, JSON.stringify(d));
+  } catch (_) {}
+}
+
+function restoreDraft () {
+  let d = null;
+  try { d = JSON.parse(localStorage.getItem(DRAFT_KEY) || 'null'); } catch (_) { return; }
+  if (!d) return;
+
+  DRAFT_FIELDS.forEach(id => {
+    const el = document.getElementById(id);
+    if (el && typeof d[id] === 'string') el.value = d[id];
+  });
+
+  if (d.grade) {
+    gradeInput.value = d.grade;
+    document.querySelectorAll('.grade').forEach(g =>
+      g.classList.toggle('on', g.dataset.grade === d.grade));
+  }
+
+  if (d.participation) {
+    document.querySelectorAll('.choice').forEach(c => {
+      const input = c.querySelector('input');
+      const on = input.value === d.participation;
+      c.classList.toggle('selected', on);
+      input.checked = on;
+    });
+    teamOnly.hidden = d.participation !== 'Team';
+  }
+
+  const agree = document.getElementById('agree');
+  if (agree) agree.checked = !!d.agree;
+}
+
+function clearDraft () {
+  try { localStorage.removeItem(DRAFT_KEY); } catch (_) {}
 }
 
 /* live lookup against the sheet as soon as the student leaves the email box */
@@ -207,6 +280,12 @@ function validate () {
   const theme = document.getElementById('theme');
   if (!theme.value) { setError(theme, 'Please choose a theme.'); ok = false; first.push(theme); }
 
+  const agree = document.getElementById('agree');
+  if (!agree.checked) {
+    setError(agree, 'Please accept the Terms & Conditions to continue.');
+    ok = false; first.push(agree);
+  }
+
   if (!ok && first[0]) first[0].focus();
   return ok;
 }
@@ -273,6 +352,7 @@ form.addEventListener('submit', async e => {
     if (out.result !== 'success') throw new Error(out.message || 'Sheet rejected the entry');
 
     rememberEmail(data.email);
+    clearDraft();
     showSuccess(regId);
   } catch (err) {
     resetButton();
@@ -349,6 +429,9 @@ function autoOpenForm () {
    for the 9 MB video's metadata and the Google Fonts, so on a slow phone the
    popup could have appeared many seconds late, or not at all. The script sits
    at the end of <body>, so the page is already usable by the time this runs. */
+/* put back anything typed before the page was left */
+restoreDraft();
+
 setTimeout(autoOpenForm, CONFIG.AUTO_OPEN_DELAY);
 
 /* a quick reset for testing: type  resetIdeathonPopup()  in the console */
@@ -357,6 +440,7 @@ window.resetIdeathonPopup = function () {
     sessionStorage.removeItem('ideathon_popup_shown');
     localStorage.removeItem('ideathon_emails');
     localStorage.removeItem('ideathon_regs');
+    localStorage.removeItem('ideathon_draft');
   } catch (_) {}
   location.reload();
 };

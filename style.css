@@ -373,6 +373,21 @@ input.bad,select.bad{border-color:#E24C4C;box-shadow:0 0 0 4px rgba(226,76,76,.1
 
 .form-foot{display:flex;align-items:center;justify-content:space-between;gap:20px;margin-top:22px;padding-top:20px;border-top:1px solid var(--line);flex-wrap:wrap}
 .consent{font-size:12.5px;color:var(--muted);max-width:290px}
+
+/* ---------- terms & conditions tick box ---------- */
+.consent-field{margin-top:18px}
+.consent-check{display:flex;align-items:flex-start;gap:11px}
+.consent-check input{
+  width:19px;height:19px;flex:0 0 auto;margin:1px 0 0;
+  accent-color:var(--blue);cursor:pointer
+}
+.consent-check label{
+  font-size:13.5px;line-height:1.55;color:var(--muted);
+  font-weight:400;cursor:pointer;margin:0
+}
+.consent-check a{color:var(--blue);font-weight:600}
+/* the checkbox cannot show a border like a text input, so flag it with a ring */
+.consent-check input.bad{outline:2px solid #E24C4C;outline-offset:2px;border-radius:4px}
 .form-status{margin-top:14px;font-size:14px;text-align:right}
 .form-status.bad{color:#D93A3A}
 .form-status.ok{color:#1C8A4A}
