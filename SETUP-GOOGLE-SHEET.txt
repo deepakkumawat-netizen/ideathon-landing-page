@@ -1,0 +1,117 @@
+=========================================================
+ IDEATHON 2026 — CONNECT THE FORM TO YOUR GOOGLE SHEET
+ Takes about 5 minutes. Do it once.
+=========================================================
+
+STEP 1 — Make the sheet
+-----------------------
+1. Go to https://sheets.google.com and create a new blank spreadsheet.
+2. Name it something like "Ideathon 2026 Registrations".
+   (You do NOT need to type any column headers — the script makes them.)
+
+
+STEP 2 — Add the script
+-----------------------
+3. In that sheet, click:  Extensions  >  Apps Script
+4. Delete whatever code is in the editor.
+5. Open the file  google-apps-script.gs  from this folder,
+   copy ALL of it, and paste it into the Apps Script editor.
+6. Click the save icon (or Ctrl+S).
+
+
+STEP 2B — Build the headings NOW (so the sheet is not blank)
+------------------------------------------------------------
+6a. Still in the Apps Script editor, find the function dropdown
+    at the top (it usually says "doPost").
+6b. Change it to:  setupSheet
+6c. Click  Run.
+6d. First time only: Review permissions > your account > Advanced
+    > "Go to <project> (unsafe)" > Allow.
+6e. Switch back to your Google Sheet tab.
+    You will now see a tab called "Registrations" with:
+        - a dark blue title bar  "IDEATHON 2026 - STUDENT REGISTRATIONS"
+        - a blue heading row with all 12 column names
+        - a grey line saying "No registrations yet..."
+    That grey line disappears automatically with the first real entry.
+
+    (From now on the sheet also has its own "Ideathon 2026" menu
+     with "Set up / repair sheet" and "Count registrations".)
+
+
+STEP 3 — Deploy it as a Web App
+-------------------------------
+7. Top right, click:  Deploy  >  New deployment
+8. Click the gear icon next to "Select type" and choose:  Web app
+9. Fill in:
+      Description      : Ideathon 2026 form
+      Execute as       : Me (your email)
+      Who has access   : Anyone          <-- IMPORTANT, must be "Anyone"
+10. Click Deploy.
+11. Google will ask for permission:
+      Authorize access  >  choose your account  >  Advanced
+      >  "Go to <project name> (unsafe)"  >  Allow
+    (This warning is normal for your own scripts.)
+12. Copy the "Web app URL". It looks like:
+      https://script.google.com/macros/s/AKfycb..................../exec
+
+
+STEP 4 — Paste the URL into the site
+------------------------------------
+13. Open  app.js  in this folder with Notepad / VS Code.
+14. On line 11 you will see:
+
+        SHEET_URL: "PASTE_YOUR_GOOGLE_APPS_SCRIPT_WEB_APP_URL_HERE"
+
+    Replace the text inside the quotes with your Web app URL:
+
+        SHEET_URL: "https://script.google.com/macros/s/AKfycb..../exec"
+
+15. Save the file.
+
+
+STEP 5 — Test it
+----------------
+16. Open  index.html  in Chrome.
+17. Click "Register Now", fill the form, submit.
+18. Go back to your Google Sheet — a tab called "Registrations"
+    appears with a new row. Done.
+
+
+=========================================================
+ WHAT THE SHEET LOOKS LIKE
+=========================================================
+Row 1 : IDEATHON 2026 - STUDENT REGISTRATIONS   (title bar)
+Row 2 : the headings, frozen so they stay visible:
+
+ Timestamp | Registration ID | Participation | Team Name |
+ Team Size | Full Name | Email ID | Grade | School Name |
+ City | Contact Number | Theme
+
+Row 3 onwards : one row per student, newest at the bottom.
+
+Hover over the headings of Participation, Team Name, Grade
+and Theme to see a short note explaining the column.
+
+
+=========================================================
+ NOTES
+=========================================================
+* If the headings ever get deleted by mistake, open the sheet
+  and use the menu:  Ideathon 2026 > Set up / repair sheet.
+
+* If you change google-apps-script.gs later, you must
+  re-deploy:  Deploy > Manage deployments > pencil icon >
+  Version: New version > Deploy.  The URL stays the same.
+
+* Every submission is also kept in the browser's local
+  storage as a backup. To read it, open the page, press F12,
+  go to Console and type:
+      JSON.parse(localStorage.ideathon_regs)
+
+* To put this site online, upload all the files in this
+  folder (index.html, style.css, app.js) to any host —
+  Netlify, Vercel, GitHub Pages or your own server.
+  The Google Sheet connection works the same from anywhere.
+
+* Do not share the Web App URL publicly in places other
+  than this site's code — anyone with it can append rows.
