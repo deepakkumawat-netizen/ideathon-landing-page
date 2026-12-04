@@ -46,7 +46,7 @@ function clearForm () {
   form.reset();
   document.querySelectorAll('.grade').forEach(x => x.classList.remove('on'));
   gradeInput.value = '';
-  teamOnly.hidden = true;
+  teamOnly.hidden = false;   // first chip is "We are a team", so these stay visible
   const choices = document.querySelectorAll('.choice');
   choices.forEach((c, i) => c.classList.toggle('selected', i === 0));
   if (choices[0]) choices[0].querySelector('input').checked = true;

@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=11">
+<link rel="stylesheet" href="style.css?v=12">
 </head>
 <body>
 
@@ -332,23 +332,23 @@
         <label>How are you joining?</label>
         <div class="choice-row">
           <label class="choice selected">
-            <input type="radio" name="participation" value="Individual" checked>
+            <input type="radio" name="participation" value="Team" checked>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="9" cy="8" r="3.2"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><circle cx="17.5" cy="9" r="2.4"/><path d="M15 20a5.6 5.6 0 0 1 6.8-4.4"/></svg>
+            <strong>We are a team</strong>
+            <span>1 to 6 students</span>
+            <i class="tick">&#10003;</i>
+          </label>
+          <label class="choice">
+            <input type="radio" name="participation" value="Individual">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="3.6"/><path d="M4.5 20a7.5 7.5 0 0 1 15 0"/></svg>
             <strong>Individual innovator</strong>
             <span>I am joining on my own</span>
             <i class="tick">&#10003;</i>
           </label>
-          <label class="choice">
-            <input type="radio" name="participation" value="Team">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="9" cy="8" r="3.2"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><circle cx="17.5" cy="9" r="2.4"/><path d="M15 20a5.6 5.6 0 0 1 6.8-4.4"/></svg>
-            <strong>We are a team</strong>
-            <span>2 to 6 students</span>
-            <i class="tick">&#10003;</i>
-          </label>
         </div>
       </div>
 
-      <div class="team-only" id="teamOnly" hidden>
+      <div class="team-only" id="teamOnly">
         <div class="grid-2">
           <div class="field">
             <label for="teamName">Team Name</label>
@@ -359,7 +359,7 @@
             <label for="teamSize">Team Size</label>
             <select id="teamSize" name="team_size">
               <option value="">Select</option>
-              <option>2</option><option>3</option><option>4</option><option>5</option><option>6</option>
+              <option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option>
             </select>
             <small class="err"></small>
           </div>
@@ -454,6 +454,6 @@
   </div>
 </div>
 
-<script src="app.js?v=11"></script>
+<script src="app.js?v=12"></script>
 </body>
 </html>
