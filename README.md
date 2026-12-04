@@ -1,5 +1,7 @@
 # Ideathon 2026 — landing page
 
+**Live:** https://ideathon-2026-1r5s.onrender.com
+
 MIIC × Codevidhya Ideathon 2026 registration site.
 Last worked on: **4 December 2026** · Sheet connection verified live
 
@@ -119,24 +121,23 @@ No `ZZTEST` rows remain.
 
 ## STILL TO DO
 
-1. **Put the site online.** `render.yaml` is ready — in the Render dashboard:
-   **New → Blueprint → pick `ideathon-landing-page` → Apply**. Nothing to fill
-   in. Every push to `main` redeploys by itself. The Sheet connection works
-   from any domain, so no code changes are needed.
-2. **Decide on `ALLOW_CLOSE`.** Currently the popup can be dismissed. Setting it
+1. **Decide on `ALLOW_CLOSE`.** Currently the popup can be dismissed. Setting it
    to `false` forces registration before seeing the page — raises sign-ups from
    people already interested, but loses visitors who wanted to read what the
    Ideathon is first.
-3. **Optional: spam protection.** The Web App URL is visible in `app.js` (normal
+2. **Optional: spam protection.** The Web App URL is visible in `app.js` (normal
    for a static site). Anyone who views source could append junk rows. A shared
    secret key checked by the Apps Script would stop that.
-4. **Optional:** replace the reproduced favicon with an official logo file, and
+3. **Optional:** replace the reproduced favicon with an official logo file, and
    check the Terms text against the original wording (it was transcribed from a
    screenshot).
 
 ---
 
 ## Hosting
+
+Live at **https://ideathon-2026-1r5s.onrender.com** (Render added the `-1r5s`
+suffix because `ideathon-2026` was already taken platform-wide).
 
 Render reads `render.yaml`, so the service is configured from the repo rather
 than by hand. The build copies only the five visitor-facing files into `dist/`:
