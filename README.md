@@ -15,7 +15,7 @@ Last worked on: **4 December 2026** · Sheet connection verified live
 | `terms.html` | Terms & Conditions / privacy notice (18 sections) |
 | `style.css` | All styling for both pages |
 | `app.js` | Popup logic, validation, sends data to the Google Sheet |
-| `assets/ideathon-pitch-720/1024.{webp,jpg}` | Hero photo — a student pitching in front of the Ideathon 2026 banner (two sizes, WebP + JPEG fallback) |
+| `assets/ideathon-stage-720/1024/1440.{webp,jpg}` | Hero photo — a student pitching on stage beside the Ideathon 2026 banner (3:2, shown uncropped; three sizes, WebP + JPEG fallback) |
 | `assets/favicon-mark.png` | Browser tab icon |
 | `apps-script.gs` | **The whole Sheet script, one file.** Source of truth |
 | `COMPLETE-APPS-SCRIPT.txt` | The same code with paste-and-deploy instructions on top |
@@ -160,4 +160,4 @@ its two student cards, no console errors, no sideways scroll.
 
 The `?v=NN` on the `style.css` and `app.js` links in both HTML files is a
 cache-buster. **Bump the number** after changing CSS or JS, or browsers will
-keep serving the old file. Currently at `v=18`.
+keep serving the old file. Currently at `v=19`.

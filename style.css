@@ -53,7 +53,7 @@ body{
 /* min-width:0 lets the brand shrink inside the flex row instead of pushing
    the Register button off-screen; the wordmark ellipsises as a last resort */
 .brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink);min-width:0}
-.nav-inner > .btn{flex:0 0 auto}
+.nav-inner > .btn{flex:0 0 auto;margin-left:auto}
 /* wordmark: MIIC x Codevidhya Ideathon */
 .wm{
   font-weight:700;font-size:clamp(15px,4.4vw,21px);letter-spacing:-.2px;color:#0F172A;
@@ -61,9 +61,6 @@ body{
 }
 .wm-x{color:#6BB2F8;font-weight:600;padding:0 1px}
 .wm-ide{color:#2E90FA}
-.nav-links{display:flex;gap:28px;margin-left:auto}
-.nav-links a{color:var(--ink);text-decoration:none;font-weight:600;font-size:15px;opacity:.85}
-.nav-links a:hover{color:var(--blue);opacity:1}
 
 /* ---------- hero ---------- */
 .hero{position:relative;padding:62px 0 86px;background:linear-gradient(180deg,#FFFFFF 0%,#F2F7FF 100%);overflow:hidden}
@@ -196,34 +193,33 @@ body{
   border-radius:999px;padding:5px 14px;font-size:10.5px;font-weight:700;letter-spacing:1.6px
 }
 .video-head h2{margin-top:13px;font-size:clamp(22px,2.5vw,29px);line-height:1.14;font-weight:700;letter-spacing:-.8px}
-/* Stage photo. srcset sends phones the small copy and big screens the large
-   one; aspect-ratio reserves the box before it loads so nothing jumps, and
-   object-position keeps the speaker's face in frame at every crop. The ::after
-   layer is a soft vignette plus a navy fade at the bottom, so the busy slide
-   behind her recedes and the photo blends into the blue panel. */
+/* Stage photo. The source is 3:2, so the frame is 3:2 at every screen size
+   and nothing is cropped: the banner on the left and the speaker both stay
+   whole. srcset sends phones the small copy and big/retina screens the large
+   one; aspect-ratio reserves the box before it loads so nothing jumps. The
+   ::after layer is a light vignette so the photo blends into the blue panel. */
 .hero-shot{
   position:relative;margin:0 26px;border-radius:14px;overflow:hidden;
   background:#DCE9FD;
   box-shadow:0 16px 38px rgba(5,20,50,.42),0 0 0 1px rgba(255,255,255,.18)
 }
 .hero-shot picture{display:block}
-.hero-shot img{display:block;width:100%;height:auto;aspect-ratio:3/2;object-fit:cover;object-position:8% 50%}
+.hero-shot img{display:block;width:100%;height:auto;aspect-ratio:3/2;object-fit:cover;object-position:50% 50%}
 .hero-shot::after{
   content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;
-  background:
-    radial-gradient(130% 100% at 40% 30%,transparent 60%,rgba(13,47,114,.22) 100%),
-    linear-gradient(180deg,transparent 70%,rgba(13,47,114,.32) 100%)
+  background:radial-gradient(130% 100% at 50% 40%,transparent 62%,rgba(13,47,114,.20) 100%)
 }
-/* caption chip that says what the photo shows; sits above the fade layer */
+/* caption chip; bottom-right sits over the empty stage floor, so it never
+   hides the Codevidhya logo at the foot of the banner on the left */
 .shot-caption{
-  position:absolute;left:14px;bottom:14px;z-index:1;
+  position:absolute;right:14px;bottom:14px;z-index:1;
   display:inline-flex;align-items:center;gap:8px;max-width:calc(100% - 28px);
   background:rgba(255,255,255,.92);color:var(--navy);border-radius:999px;
   padding:7px 14px;font-size:12.5px;font-weight:600;line-height:1.2;
   box-shadow:0 6px 18px rgba(5,20,50,.25)
 }
 .shot-dot{width:8px;height:8px;border-radius:50%;background:var(--orange);flex-shrink:0;box-shadow:0 0 0 3px rgba(245,130,32,.25)}
-@media (max-width:420px){.shot-caption{left:10px;bottom:10px;font-size:11.5px;padding:6px 11px}}
+@media (max-width:420px){.shot-caption{right:8px;bottom:8px;font-size:10.5px;padding:5px 10px;gap:6px}}
 .video-foot{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;margin-top:24px;background:rgba(255,255,255,.14)}
 .video-foot div{background:rgba(255,255,255,.06);padding:16px 14px}
 .video-foot strong{display:block;color:#fff;font-size:13px;margin-bottom:2px;line-height:1.25}
@@ -458,7 +454,6 @@ body.no-close .modal-backdrop{cursor:default}
 
 /* ---------- responsive ---------- */
 @media (max-width:980px){
-  .nav-links{display:none}
   .hero-grid{grid-template-columns:1fr}
   .hero-art{margin-top:34px}
   .stats{grid-template-columns:1fr 1fr}
@@ -473,7 +468,6 @@ body.no-close .modal-backdrop{cursor:default}
   .tl-arrow{display:none}
   .timeline{gap:12px}
   .tl-card{flex:1 1 44%}
-  .hero-shot img{aspect-ratio:16/9;object-position:4% 50%}
 }
 @media (max-width:560px){
   .section{padding:64px 0}
@@ -499,7 +493,6 @@ body.no-close .modal-backdrop{cursor:default}
   .video-shell{border-radius:18px}
   .video-head{padding:20px 16px 14px}
   .hero-shot{margin:0 16px}
-  .hero-shot img{aspect-ratio:3/2;object-position:8% 50%}
   .video-foot{grid-template-columns:1fr}
   .video-foot div{padding:13px 16px}
 }

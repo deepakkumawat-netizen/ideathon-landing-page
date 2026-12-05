@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=18">
+<link rel="stylesheet" href="style.css?v=19">
 </head>
 <body>
 
@@ -20,13 +20,6 @@
     <a href="#top" class="brand" aria-label="MIIC x Codevidhya Ideathon">
       <span class="wm">MIIC <span class="wm-x">&times;</span> Codevidhya <span class="wm-ide">Ideathon</span></span>
     </a>
-    <nav class="nav-links" id="navLinks">
-      <a href="#overview">Overview</a>
-      <a href="#timeline">Timeline</a>
-      <a href="#themes">Themes</a>
-      <a href="#join">Who can join</a>
-      <a href="#faq">FAQ</a>
-    </nav>
     <button class="btn btn-orange btn-sm js-open-form">Register Now <span class="arr">&rarr;</span></button>
   </div>
 </header>
@@ -58,15 +51,15 @@
         <div class="hero-shot">
           <picture>
             <source type="image/webp"
-                    srcset="assets/ideathon-pitch-720.webp 720w, assets/ideathon-pitch-1024.webp 1024w"
+                    srcset="assets/ideathon-stage-720.webp 720w, assets/ideathon-stage-1024.webp 1024w, assets/ideathon-stage-1440.webp 1440w"
                     sizes="(max-width: 980px) 92vw, 560px">
-            <img src="assets/ideathon-pitch-1024.jpg"
-                 srcset="assets/ideathon-pitch-720.jpg 720w, assets/ideathon-pitch-1024.jpg 1024w"
+            <img src="assets/ideathon-stage-1024.jpg"
+                 srcset="assets/ideathon-stage-720.jpg 720w, assets/ideathon-stage-1024.jpg 1024w, assets/ideathon-stage-1440.jpg 1440w"
                  sizes="(max-width: 980px) 92vw, 560px"
-                 width="1024" height="434" fetchpriority="high"
-                 alt="A school student with a microphone pitching her idea in front of an Ideathon 2026 banner">
+                 width="1440" height="963" fetchpriority="high"
+                 alt="A school student with a microphone pitching his startup on stage, beside the Ideathon 2026 banner">
           </picture>
-          <span class="shot-caption"><span class="shot-dot"></span>Pitch your idea live, just like her</span>
+          <span class="shot-caption"><span class="shot-dot"></span>Pitch your idea live, just like him</span>
         </div>
         <div class="video-foot">
           <div><strong>Pick your entry</strong><span>On your own, or a team of 2 to 6</span></div>
@@ -164,7 +157,8 @@
 <section class="section section-alt" id="timeline">
   <div class="container">
     <h2 class="center-title"><span class="dash"></span> Competition Timeline <span class="dash"></span></h2>
-    <div class="timeline">
+    <p class="center-lead">All dates are tentative and subject to change</p>
+    <div class="timeline" style="margin-top:36px">
       <div class="tl-card tl-purple">
         <div class="tl-ico">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="4" width="20" height="13" rx="2"/><path d="M2 20h20"/></svg>
@@ -201,7 +195,6 @@
         <span class="tl-desc">at MNIT Jaipur</span>
       </div>
     </div>
-    <p class="center-lead" style="margin-top:28px;font-size:14.5px">* All dates are tentative.</p>
   </div>
 </section>
 
@@ -506,6 +499,6 @@
   </div>
 </div>
 
-<script src="app.js?v=18"></script>
+<script src="app.js?v=19"></script>
 </body>
 </html>
