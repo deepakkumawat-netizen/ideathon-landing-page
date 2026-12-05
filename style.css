@@ -320,8 +320,12 @@ body{
 }
 @keyframes fade{from{opacity:0}to{opacity:1}}
 @keyframes pop{from{opacity:0;transform:translateY(26px) scale(.97)}to{opacity:1;transform:none}}
+/* sticky + float: sits in the top-right corner like before, but stays on
+   screen while the student scrolls down the long form */
 .modal-close{
-  position:absolute;top:16px;right:18px;width:36px;height:36px;border-radius:50%;border:0;background:#F1F5FB;
+  position:sticky;top:-22px;float:right;z-index:3;margin:-18px -16px 0 10px;
+  box-shadow:0 2px 8px rgba(9,22,46,.12);
+  width:36px;height:36px;border-radius:50%;border:0;background:#F1F5FB;
   color:#54657F;font-size:24px;line-height:1;cursor:pointer;transition:background .2s
 }
 .modal-close:hover{background:#E2E9F4;color:var(--navy)}
@@ -447,6 +451,8 @@ body.no-close .modal-backdrop{cursor:default}
   .stat:nth-child(1),.stat:nth-child(2){border-bottom:1px solid var(--line)}
   .cards-3{grid-template-columns:1fr}
   .themes{grid-template-columns:repeat(2,1fr)}
+  /* 5 themes in 2 columns: centre the odd one out instead of leaving it left */
+  .theme:last-child:nth-child(odd){grid-column:1/-1;justify-self:center;width:calc(50% - 9px)}
   .split{grid-template-columns:1fr;gap:34px}
   .footer-top{grid-template-columns:1fr;gap:30px;padding-bottom:32px}
   .footer-col:last-child{justify-self:start;text-align:left}
@@ -467,11 +473,12 @@ body.no-close .modal-backdrop{cursor:default}
   .stat{border-right:0;border-bottom:1px solid var(--line)}
   .stat:last-child{border-bottom:0}
   .themes{grid-template-columns:1fr}
+  .theme:last-child:nth-child(odd){width:100%}
   .footer-base{flex-direction:column;align-items:flex-start;gap:12px}
   .grid-2,.choice-row{grid-template-columns:1fr}
   .modal-box{padding:26px 20px;margin:2vh auto;border-radius:18px}
   /* bigger tap target for thumbs */
-  .modal-close{width:42px;height:42px;top:12px;right:12px}
+  .modal-close{width:42px;height:42px;top:-16px;margin:-14px -8px 0 8px}
   .modal-head h2{font-size:24px}
   .center-title{font-size:24px}
   .dash{width:26px}

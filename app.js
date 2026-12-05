@@ -36,7 +36,11 @@ function openForm () {
   modal.classList.add('open');
   modal.setAttribute('aria-hidden', 'false');
   document.body.classList.add('locked');
-  setTimeout(() => document.getElementById('fullName').focus(), 220);
+  // Only jump to the first field with a mouse. On a phone focusing it would
+  // pop the keyboard and scroll past the heading and the team/solo choice.
+  if (window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
+    setTimeout(() => document.getElementById('fullName').focus({ preventScroll: true }), 220);
+  }
 }
 
 /* wipes every field back to its starting state */
