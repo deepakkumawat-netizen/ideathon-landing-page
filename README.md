@@ -15,7 +15,7 @@ Last worked on: **4 December 2026** · Sheet connection verified live
 | `terms.html` | Terms & Conditions / privacy notice (18 sections) |
 | `style.css` | All styling for both pages |
 | `app.js` | Popup logic, validation, sends data to the Google Sheet |
-| `assets/ideathon-stage-720/1024/1440.{webp,jpg}` | Hero photo — a student pitching on stage beside the Ideathon 2026 banner (3:2, shown uncropped; three sizes, WebP + JPEG fallback) |
+| `assets/ideathon-speaker-720/1024/1440.{webp,jpg}` | Hero photo — a student pitching his idea on stage (3:2, shown uncropped; three sizes, WebP + JPEG fallback) |
 | `assets/favicon-mark.png` | Browser tab icon |
 | `apps-script.gs` | **The whole Sheet script, one file.** Source of truth |
 | `COMPLETE-APPS-SCRIPT.txt` | The same code with paste-and-deploy instructions on top |
