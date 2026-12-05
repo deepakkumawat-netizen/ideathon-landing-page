@@ -323,6 +323,15 @@ body{
   max-height:92dvh;-webkit-overflow-scrolling:touch;
   background:#fff;border-radius:24px;padding:34px 34px 30px;box-shadow:var(--shadow-lg);animation:pop .3s cubic-bezier(.2,.9,.3,1.1)
 }
+/* Slim rounded scrollbar instead of the grey Windows one with arrows.
+   The track margin keeps it clear of the rounded corners. */
+.modal-box::-webkit-scrollbar{width:10px}
+.modal-box::-webkit-scrollbar-button{display:none;height:0}
+.modal-box::-webkit-scrollbar-track{background:transparent;margin:22px 0}
+.modal-box::-webkit-scrollbar-thumb{background:#D3DDEB;border-radius:999px;border:3px solid #fff}
+.modal-box::-webkit-scrollbar-thumb:hover{background:#A9B9D0}
+/* Firefox has no ::-webkit-scrollbar; give it the thin standard one */
+@supports (-moz-appearance:none){.modal-box{scrollbar-width:thin;scrollbar-color:#D3DDEB transparent}}
 @keyframes fade{from{opacity:0}to{opacity:1}}
 @keyframes pop{from{opacity:0;transform:translateY(26px) scale(.97)}to{opacity:1;transform:none}}
 /* sticky + float: sits in the top-right corner like before, but stays on
