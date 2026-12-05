@@ -236,30 +236,35 @@ body{
 .cta-rocket svg{width:100%;height:100%}
 .cta h2{color:#fff;font-size:clamp(28px,3.6vw,42px);line-height:1.2;font-weight:800;letter-spacing:-.8px;margin-bottom:28px}
 
-/* ---------- footer ---------- */
-.footer{background:#fff;color:var(--ink);padding:70px 0 34px}
-.footer-top{display:grid;grid-template-columns:1fr 1fr 1fr;gap:40px;align-items:start;padding-bottom:46px}
-.footer-col:last-child{justify-self:end;text-align:right}
-.footer-label{font-size:10.5px;letter-spacing:2.4px;color:#9AA9BF;font-weight:600;margin-bottom:10px}
-.wm-sm{font-size:17px}
+/* ---------- footer ----------
+   Two blocks: the wordmark once (with who runs it) on the left, contact on
+   the right; a thin base bar below. Centred and compact on phones. */
+.footer{background:#fff;color:var(--ink);padding:56px 0 28px;border-top:1px solid var(--line)}
+.footer-top{display:flex;justify-content:space-between;align-items:flex-start;gap:32px 48px;flex-wrap:wrap;padding-bottom:32px}
+.footer-brand{max-width:440px}
+.footer-brand .wm{display:inline-block;text-decoration:none}
+.footer .wm-ide{display:inline}
+.footer-by{margin-top:12px;font-size:14px;line-height:1.55;color:#5B6B82}
+.footer-made{margin-top:6px;display:flex;align-items:center;gap:8px;font-size:13.5px;color:#8A98AC}
+.made-spark{font-style:normal;color:#6BB2F8;font-size:15px}
+.footer-talk{text-align:right}
 
 .talk-link{
-  display:inline-flex;align-items:center;gap:26px;text-decoration:none;
+  display:inline-flex;align-items:center;gap:10px;text-decoration:none;
   font-size:17px;font-weight:600;color:var(--navy)
 }
 .talk-arr{font-size:15px;color:#64748B;transition:transform .2s}
 .talk-link:hover .talk-arr{transform:translate(3px,-3px);color:var(--blue)}
-.talk-mail{display:block;margin-top:8px;font-size:14px;color:#7A8AA3;text-decoration:none}
+.talk-mail{display:block;margin-top:6px;font-size:14px;color:#7A8AA3;text-decoration:none}
 .talk-mail:hover{color:var(--blue)}
 
 .footer-base{
-  display:flex;align-items:center;justify-content:space-between;gap:24px;flex-wrap:wrap;
-  padding-top:24px;border-top:1px solid var(--line);font-size:13.5px;color:#8A98AC
+  display:flex;align-items:center;justify-content:space-between;gap:12px 24px;flex-wrap:wrap;
+  padding-top:22px;border-top:1px solid var(--line);font-size:13.5px;color:#8A98AC
 }
+.footer-links{display:flex;gap:24px;flex-wrap:wrap}
 .footer-base a{color:#8A98AC;text-decoration:none}
 .footer-base a:hover{color:var(--blue)}
-.footer-made{display:inline-flex;align-items:center;gap:8px}
-.made-spark{font-style:normal;color:#6BB2F8;font-size:15px}
 .back-top span{display:inline-block;transition:transform .2s}
 .back-top:hover span{transform:translateY(-3px)}
 
@@ -454,8 +459,6 @@ body.no-close .modal-backdrop{cursor:default}
   /* 5 themes in 2 columns: centre the odd one out instead of leaving it left */
   .theme:last-child:nth-child(odd){grid-column:1/-1;justify-self:center;width:calc(50% - 9px)}
   .split{grid-template-columns:1fr;gap:34px}
-  .footer-top{grid-template-columns:1fr;gap:30px;padding-bottom:32px}
-  .footer-col:last-child{justify-self:start;text-align:left}
   .tl-arrow{display:none}
   .timeline{gap:12px}
   .tl-card{flex:1 1 44%}
@@ -474,7 +477,13 @@ body.no-close .modal-backdrop{cursor:default}
   .stat:last-child{border-bottom:0}
   .themes{grid-template-columns:1fr}
   .theme:last-child:nth-child(odd){width:100%}
-  .footer-base{flex-direction:column;align-items:flex-start;gap:12px}
+  .footer{padding:40px 0 24px}
+  .footer-top{flex-direction:column;align-items:center;text-align:center;gap:22px;padding-bottom:24px}
+  .footer-brand{max-width:none}
+  .footer-made{justify-content:center}
+  .footer-talk{text-align:center}
+  .footer-base{flex-direction:column;justify-content:center;text-align:center;gap:10px}
+  .footer-links{justify-content:center;gap:20px}
   .grid-2,.choice-row{grid-template-columns:1fr}
   .modal-box{padding:26px 20px;margin:2vh auto;border-radius:18px}
   /* bigger tap target for thumbs */

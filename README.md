@@ -160,4 +160,4 @@ its two student cards, no console errors, no sideways scroll.
 
 The `?v=NN` on the `style.css` and `app.js` links in both HTML files is a
 cache-buster. **Bump the number** after changing CSS or JS, or browsers will
-keep serving the old file. Currently at `v=21`.
+keep serving the old file. Currently at `v=22`.
